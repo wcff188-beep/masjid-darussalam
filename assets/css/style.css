@@ -1,0 +1,422 @@
+/* Masjid Darussalam Al-Amin — Clean Sans-Serif Stylesheet */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --hijau-tua: #0c3525;
+  --hijau-sedang: #15523a;
+  --hijau-cerah: #1e6c4e;
+  --emas: #b88b1e;
+  --emas-terang: #d4a632;
+  --emas-muda: #f5ebd0;
+  --putih: #ffffff;
+  --latar: #f5f6f4;
+  --teks: #18201c;
+  --abu: #5c6962;
+  --garis: #dce3df;
+  --merah: #a62b36;
+  --banner-mulai: #081c14;
+  --banner-tengah: #0c3525;
+  --banner-akhir: #17523b;
+  --banner-aksen: #d4a632;
+  --banner-teks: #ffffff;
+  --font-utama: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-utama);
+  background: var(--latar);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  color: var(--teks);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.has-bg-photo .page-shell {
+  background: rgba(245, 246, 244, 0.92);
+  backdrop-filter: blur(2px);
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: rgba(255, 255, 255, 0.98);
+  border-bottom: 1px solid var(--garis);
+}
+
+.nav-wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0.8rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-decoration: none;
+  min-width: 0;
+}
+
+.brand img {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid var(--emas);
+  flex-shrink: 0;
+}
+
+.brand-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--hijau-tua);
+  border: 1.5px solid var(--emas);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--emas-terang);
+  font-weight: 800;
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.brand-title {
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: var(--hijau-tua);
+  text-transform: uppercase;
+}
+
+.brand-sub {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  color: var(--abu);
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+.hamburger {
+  display: none;
+  background: transparent;
+  border: none;
+  color: var(--hijau-tua);
+  padding: 0.4rem;
+  cursor: pointer;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.hamburger span {
+  display: block;
+  width: 22px;
+  height: 2px;
+  background: var(--hijau-tua);
+  border-radius: 2px;
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+nav a {
+  color: var(--teks);
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: color 0.18s;
+}
+
+nav a:hover {
+  color: var(--hijau-sedang);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.62rem 1.25rem;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.btn-emas {
+  background: var(--emas);
+  color: #ffffff !important;
+  border-color: var(--emas);
+}
+
+.btn-emas:hover {
+  background: var(--emas-terang);
+  border-color: var(--emas-terang);
+}
+
+.btn-hijau {
+  background: var(--hijau-tua);
+  color: var(--putih) !important;
+  border-color: var(--hijau-tua);
+}
+
+.btn-hijau:hover {
+  background: var(--hijau-sedang);
+  border-color: var(--hijau-sedang);
+}
+
+.btn-outline-light {
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.btn-outline-light:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: #ffffff;
+}
+
+.btn-draft {
+  background: #edf1ef;
+  color: #2b3530;
+  border-color: #d2dbd6;
+  border-radius: 6px;
+}
+
+.btn-hapus {
+  background: var(--merah);
+  color: #ffffff;
+  border-color: var(--merah);
+  border-radius: 6px;
+}
+
+.btn-sm {
+  padding: 0.38rem 0.78rem;
+  font-size: 0.78rem;
+  border-radius: 6px;
+}
+
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 3.25rem 1.25rem;
+}
+
+.sec-head {
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--garis);
+}
+
+.sec-kicker {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--emas);
+  margin-bottom: 0.25rem;
+}
+
+h2 {
+  font-family: var(--font-utama);
+  font-size: clamp(1.5rem, 2.5vw, 1.95rem);
+  font-weight: 800;
+  color: var(--hijau-tua);
+  line-height: 1.22;
+}
+
+.sec-line {
+  display: none;
+}
+
+.grid-2-contact {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 1.35rem;
+  align-items: stretch;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 1.25rem;
+}
+
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1.15rem;
+}
+
+.card {
+  background: var(--putih);
+  border-radius: 10px;
+  padding: 1.4rem;
+  border: 1px solid var(--garis);
+}
+
+.card img {
+  width: 100%;
+  height: 188px;
+  object-fit: cover;
+  border-radius: 7px;
+  margin-bottom: 0.85rem;
+}
+
+.card h3 {
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: var(--hijau-tua);
+  margin-bottom: 0.4rem;
+  line-height: 1.35;
+}
+
+.meta {
+  font-size: 0.79rem;
+  font-weight: 600;
+  color: var(--abu);
+  margin-bottom: 0.45rem;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border-radius: 8px;
+  border: 1px solid var(--garis);
+  background: var(--putih);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--putih);
+}
+
+th, td {
+  padding: 0.82rem 0.95rem;
+  text-align: left;
+  border-bottom: 1px solid #ebefed;
+  font-size: 0.88rem;
+}
+
+th {
+  background: var(--hijau-tua);
+  color: var(--putih);
+  font-weight: 700;
+  font-size: 0.76rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.kosong {
+  color: var(--abu);
+  background: var(--putih);
+  padding: 1.15rem 1.3rem;
+  border-radius: 8px;
+  border: 1px solid var(--garis);
+}
+
+footer {
+  background: var(--hijau-tua);
+  color: #e6efe9;
+  border-top: 3px solid var(--emas);
+}
+
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.admin-secret-link {
+  color: rgba(230, 239, 233, 0.35);
+  text-decoration: none;
+  font-size: 0.75rem;
+  font-weight: 600;
+  transition: color 0.18s;
+}
+
+.admin-secret-link:hover {
+  color: var(--emas-terang);
+}
+
+@media (max-width: 900px) {
+  .hamburger {
+    display: flex;
+  }
+  nav {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0.85rem 0 0.35rem;
+    border-top: 1px solid var(--garis);
+    margin-top: 0.5rem;
+    gap: 0.85rem;
+  }
+  nav.aktif {
+    display: flex;
+  }
+  .nav-wrap {
+    flex-wrap: wrap;
+  }
+  .grid-2-contact {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Indikator Sinkronisasi Google Sheets */
+.sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.14);
+  color: #ffffff;
+  border: 1px solid rgba(255,255,255,0.28);
+}
+.sync-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #9ca3af;
+}
+.sync-dot.online { background: #34d399; }
+.sync-dot.syncing { background: #fbbf24; }
+.sync-dot.offline { background: #f87171; }

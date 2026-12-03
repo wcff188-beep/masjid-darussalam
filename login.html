@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login Pengurus — Masjid Darussalam Al-Amin</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <style>
+    body {
+      background: linear-gradient(145deg, var(--hijau-tua), var(--hijau-sedang));
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+    }
+    body.has-bg-photo { background-blend-mode: multiply; }
+    .login-card {
+      width: 100%; max-width: 420px; background: var(--putih); border-radius: 10px;
+      padding: 2rem; border-top: 3px solid var(--emas);
+    }
+    .badge {
+      display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--hijau-tua); background: var(--emas-muda);
+      padding: 0.25rem 0.65rem; border-radius: 6px; margin-bottom: 0.65rem;
+    }
+    h1 { font-family: var(--font-utama); font-size: 1.45rem; font-weight: 800; color: var(--hijau-tua); margin-bottom: 0.3rem; }
+    .sub { font-size: 0.88rem; color: #55645d; margin-bottom: 1.15rem; line-height: 1.5; }
+    .field { margin-bottom: 0.95rem; }
+    label { display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 0.3rem; color: var(--hijau-tua); }
+    input {
+      width: 100%; padding: 0.65rem 0.8rem; border: 1px solid #cbd6d0; border-radius: 7px; font-size: 0.92rem; font-family: inherit;
+    }
+    .error-msg {
+      display: none; background: #fdecea; color: #9e2a2b; border: 1px solid #f5c2c7;
+      padding: 0.6rem 0.75rem; border-radius: 7px; font-size: 0.84rem; margin-bottom: 0.95rem;
+    }
+    .info-akses {
+      background: #f3f6f4; border: 1px solid #d5e0da; padding: 0.7rem 0.8rem;
+      border-radius: 7px; font-size: 0.8rem; color: var(--hijau-tua); margin-bottom: 1.05rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <span class="badge">Administrasi DKM</span>
+    <h1>Masjid Darussalam Al-Amin</h1>
+    <p class="sub">Masuk ke panel pengurus untuk mengelola konten, keuangan, dan tampilan situs.</p>
+
+    <div class="info-akses">
+      Username: <code>admin</code> · Password: <code>darussalam2026</code>
+    </div>
+
+    <div class="error-msg" id="errBox">Username atau password salah.</div>
+
+    <form id="formLogin">
+      <div class="field">
+        <label for="username">Username</label>
+        <input type="text" id="username" required autofocus />
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" required />
+      </div>
+      <button type="submit" class="btn btn-hijau" style="width:100%;padding:0.75rem;margin-top:0.2rem;">Masuk</button>
+    </form>
+
+    <div style="margin-top:1.2rem;text-align:center;font-size:0.86rem;">
+      <a href="index.html" style="color:var(--hijau-sedang);font-weight:700;text-decoration:none;">Kembali ke Beranda</a>
+    </div>
+  </div>
+
+  <script src="assets/js/app.js"></script>
+  <script>
+    const initState = loadState();
+    applyTheme(initState.tema);
+    applyBackgroundPhoto(initState.profil.foto_background);
+
+    if (localStorage.getItem(SESSION_KEY) === "1") {
+      window.location.href = "dashboard.html";
+    }
+
+    document.getElementById("formLogin").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const u = document.getElementById("username").value.trim();
+      const p = document.getElementById("password").value.trim();
+      if (u === "admin" && p === "darussalam2026") {
+        localStorage.setItem(SESSION_KEY, "1");
+        window.location.href = "dashboard.html";
+      } else {
+        document.getElementById("errBox").style.display = "block";
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Masjid Darussalam Al-Amin</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <style>
+    .hero {
+      position: relative;
+      min-height: 76vh;
+      display: flex;
+      align-items: center;
+      background: linear-gradient(135deg, var(--banner-mulai) 0%, var(--banner-tengah) 55%, var(--banner-akhir) 100%);
+      background-size: cover;
+      background-position: center;
+      color: var(--banner-teks);
+      border-bottom: 3px solid var(--emas);
+    }
+
+    .hero-inner {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 4rem 1.25rem;
+    }
+
+    .hero-content { max-width: 720px; }
+
+    .hero-kicker {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--banner-teks);
+      opacity: 0.9;
+      margin-bottom: 0.7rem;
+    }
+
+    .hero-title {
+      font-family: var(--font-utama);
+      font-size: clamp(2.2rem, 5.2vw, 3.65rem);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.015em;
+      text-transform: uppercase;
+      color: var(--banner-teks);
+    }
+
+    .hero-subtitle-accent {
+      display: block;
+      font-family: var(--font-utama);
+      font-size: clamp(1.3rem, 3vw, 2.1rem);
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--banner-aksen);
+      margin-top: 0.25rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .hero-desc {
+      font-size: clamp(0.98rem, 1.6vw, 1.08rem);
+      font-weight: 400;
+      line-height: 1.68;
+      color: var(--banner-teks);
+      opacity: 0.94;
+      max-width: 600px;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.75rem;
+    }
+
+    .kas-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1.1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .kas-card {
+      background: var(--putih);
+      border-radius: 10px;
+      padding: 1.25rem 1.35rem;
+      border: 1px solid var(--garis);
+      border-top: 3px solid var(--hijau-tua);
+    }
+
+    .kas-card.saldo {
+      border-top-color: var(--emas);
+    }
+
+    .kas-nilai {
+      font-size: 1.38rem;
+      font-weight: 800;
+      color: var(--hijau-tua);
+      margin-top: 0.2rem;
+    }
+
+    .contact-item {
+      padding: 0.8rem 0;
+      border-bottom: 1px solid #edf2ef;
+    }
+    .contact-item:last-of-type {
+      border-bottom: none;
+    }
+    .contact-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--emas);
+      margin-bottom: 0.2rem;
+    }
+    .contact-value {
+      font-size: 0.94rem;
+      font-weight: 500;
+      color: var(--teks);
+    }
+
+    .maps-card {
+      background: var(--putih);
+      border-radius: 10px;
+      padding: 0.55rem;
+      border: 1px solid var(--garis);
+      display: flex;
+      flex-direction: column;
+      min-height: 330px;
+    }
+
+    .maps-frame {
+      width: 100%;
+      height: 100%;
+      min-height: 315px;
+      border: 0;
+      border-radius: 7px;
+      flex: 1;
+    }
+
+    .lampiran-thumb {
+      width: 54px;
+      height: 40px;
+      object-fit: cover;
+      border-radius: 5px;
+      border: 1px solid #cbd6d0;
+      vertical-align: middle;
+      cursor: pointer;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 28, 20, 0.65);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--putih);
+      max-width: 700px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      border-radius: 10px;
+      padding: 1.6rem;
+      border-top: 3px solid var(--emas);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <a class="brand" href="#beranda" id="brandLink">
+        <span class="brand-icon" id="brandIcon">DA</span>
+        <span class="brand-text">
+          <span class="brand-title" id="navNamaMasjid">MASJID DARUSSALAM</span>
+          <span class="brand-sub" id="navSubMasjid">AL-AMIN</span>
+        </span>
+      </a>
+      <button class="hamburger" id="btnMenu" aria-label="Buka Menu Navigasi">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <nav id="navUtama">
+        <a href="#beranda">Beranda</a>
+        <a href="#profil">Profil</a>
+        <a href="#kegiatan-terbaru">Kegiatan</a>
+        <a href="#berita">Warta</a>
+        <a href="#jadwal">Jadwal</a>
+        <a href="#galeri">Galeri</a>
+        <a href="#keuangan">Keuangan</a>
+        <a href="#kontak">Lokasi &amp; Kontak</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <section class="hero" id="beranda">
+      <div class="hero-inner">
+        <div class="hero-content">
+          <span class="hero-kicker" id="heroKicker">DEWAN KEMAKMURAN MASJID</span>
+          <h1 class="hero-title">
+            <span id="heroNamaMasjid">MASJID DARUSSALAM</span>
+            <span class="hero-subtitle-accent" id="heroSubMasjid">AL-AMIN</span>
+          </h1>
+          <p class="hero-desc" id="heroTagline">
+            Informasi peribadatan, kajian rutin, kegiatan jamaah, dan laporan kas Masjid Darussalam Al-Amin.
+          </p>
+          <div class="hero-cta">
+            <a href="#profil" class="btn btn-emas">Profil Masjid</a>
+            <a href="#kontak" class="btn btn-outline-light">Lokasi &amp; Peta</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container" id="profil">
+      <div class="sec-head">
+        <span class="sec-kicker">Profil</span>
+        <h2>Sambutan &amp; Profil Masjid</h2>
+        <div class="sec-line"></div>
+      </div>
+      <div class="card" id="boxProfil"></div>
+    </section>
+
+    <section class="container" id="kegiatan-terbaru">
+      <div class="sec-head">
+        <span class="sec-kicker">Sorotan</span>
+        <h2>Kegiatan Terbaru</h2>
+        <div class="sec-line"></div>
+      </div>
+      <div class="grid-3" id="listKegiatanTerbaru"></div>
+    </section>
+
+    <section class="container" id="berita">
+      <div class="sec-head">
+        <span class="sec-kicker">Informasi</span>
+        <h2>Warta &amp; Pengumuman</h2>
+        <div class="sec-line"></div>
+      </div>
+      <div class="grid-3" id="listBerita"></div>
+    </section>
+
+    <section class="container" id="jadwal">
+      <div class="sec-head">
+        <span class="sec-kicker">Agenda</span>
+        <h2>Jadwal Kegiatan Masjid</h2>
+        <div class="sec-line"></div>
+      </div>
+      <div id="boxJadwal"></div>
+    </section>
+
+    <section class="container" id="galeri">
+      <div class="sec-head">
+        <span class="sec-kicker">Dokumentasi</span>
+        <h2>Galeri Foto</h2>
+        <div class="sec-line"></div>
+      </div>
+      <div class="grid-4" id="listGaleri"></div>
+    </section>
+
+    <section class="container" id="keuangan">
+      <div class="sec-head">
+        <span class="sec-kicker">Keuangan</span>
+        <h2>Laporan Kas Masjid</h2>
+        <div class="sec-line"></div>
+      </div>
+      <div class="kas-box">
+        <div class="kas-card">
+          <div class="meta">Total Penerimaan</div>
+          <div class="kas-nilai" id="pubPemasukan">Rp 0</div>
+        </div>
+        <div class="kas-card">
+          <div class="meta">Total Pengeluaran</div>
+          <div class="kas-nilai" id="pubPengeluaran">Rp 0</div>
+        </div>
+        <div class="kas-card saldo">
+          <div class="meta">Saldo Kas</div>
+          <div class="kas-nilai" id="pubSaldo">Rp 0</div>
+        </div>
+      </div>
+      <div id="boxTabelKeuangan"></div>
+    </section>
+
+    <section class="container" id="kontak">
+      <div class="sec-head">
+        <span class="sec-kicker">Kontak</span>
+        <h2>Alamat, Kontak &amp; Peta Lokasi</h2>
+        <div class="sec-line"></div>
+      </div>
+      <div class="grid-2-contact">
+        <div class="card" id="boxKontak"></div>
+        <div class="maps-card">
+          <iframe
+            id="iframeMaps"
+            class="maps-frame"
+            title="Peta Lokasi Masjid Darussalam Al-Amin"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            allowfullscreen>
+          </iframe>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer id="footer">
+    <div class="container" style="padding-top:2.25rem;padding-bottom:2.25rem;">
+      <p id="footerCatatan" style="margin-bottom:0.65rem;opacity:0.92;max-width:760px;"></p>
+      <div class="footer-bottom">
+        <p id="footerHakCipta" style="font-size:0.84rem;opacity:0.78;">© 2026 DKM Masjid Darussalam Al-Amin.</p>
+        <a href="login.html" class="admin-secret-link" id="linkPengurus" title="Akses Pengurus">DKM</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="modal-backdrop" id="modalDetail">
+    <div class="modal-box">
+      <h3 id="modalJudul" style="font-size:1.3rem;font-weight:700;color:var(--hijau-tua);margin-bottom:0.3rem;"></h3>
+      <div class="meta" id="modalTanggal"></div>
+      <div id="modalMediaWrap" style="margin:0.9rem 0;"></div>
+      <p id="modalIsi" style="white-space:pre-line;"></p>
+      <div style="margin-top:1.25rem;text-align:right;">
+        <button class="btn btn-hijau" id="tutupModal">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/app.js"></script>
+  <script>
+    const btnMenu = document.getElementById("btnMenu");
+    const navUtama = document.getElementById("navUtama");
+    btnMenu.addEventListener("click", () => navUtama.classList.toggle("aktif"));
+    navUtama.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => navUtama.classList.remove("aktif")));
+
+    // Shortcut rahasia ke halaman login: tekan Alt+Shift+A atau klik teks "DKM" di footer
+    document.addEventListener("keydown", (e) => {
+      if (e.altKey && e.shiftKey && (e.key === "A" || e.key === "a")) {
+        e.preventDefault();
+        window.location.href = "login.html";
+      }
+    });
+
+    function renderLampiranCell(tr) {
+      if (!tr.lampiran_url) return `<span class="meta">-</span>`;
+      if (isPdfLampiran(tr)) {
+        return `<a href="${tr.lampiran_url}" download="${escapeHTML(tr.lampiran_nama || "dokumen-keuangan.pdf")}" class="btn btn-hijau btn-sm">Unduh PDF</a>`;
+      }
+      return `<img src="${tr.lampiran_url}" alt="${escapeHTML(tr.lampiran_nama || "Bukti Transaksi")}" class="lampiran-thumb" onclick="lihatBuktiGambar('${tr.id}')" title="Klik untuk memperbesar lampiran">`;
+    }
+
+    function renderPublik() {
+      const state = loadState();
+      const p = state.profil;
+
+      applyTheme(state.tema);
+      applyBackgroundPhoto(p.foto_background);
+
+      const fullTitle = [p.nama_masjid, p.sub_nama_masjid].filter(Boolean).join(" ");
+      document.title = fullTitle || "Masjid Darussalam Al-Amin";
+      document.getElementById("navNamaMasjid").textContent = p.nama_masjid || "MASJID DARUSSALAM";
+      document.getElementById("navSubMasjid").textContent = p.sub_nama_masjid || "AL-AMIN";
+      document.getElementById("heroKicker").textContent = p.kicker_hero || "DEWAN KEMAKMURAN MASJID";
+      document.getElementById("heroNamaMasjid").textContent = p.nama_masjid || "MASJID DARUSSALAM";
+      document.getElementById("heroSubMasjid").textContent = p.sub_nama_masjid || "AL-AMIN";
+      document.getElementById("heroTagline").textContent = p.tagline;
+
+      if (p.logo) {
+        document.getElementById("brandIcon").outerHTML = `<img src="${p.logo}" alt="Logo Masjid" id="brandIcon">`;
+      }
+
+      applyHeroBanner(p, state.tema);
+
+      const boxProfil = document.getElementById("boxProfil");
+      if (p.sambutan || p.profil_singkat) {
+        boxProfil.innerHTML = `
+          ${p.sambutan ? `<p style="margin-bottom:0.95rem;white-space:pre-line;"><strong>Sambutan:</strong><br>${escapeHTML(p.sambutan)}</p>` : ""}
+          ${p.profil_singkat ? `<p style="white-space:pre-line;"><strong>Profil Masjid:</strong><br>${escapeHTML(p.profil_singkat)}</p>` : ""}
+        `;
+      } else {
+        boxProfil.innerHTML = `<p class="kosong">Data profil masjid belum diisi.</p>`;
+      }
+
+      const agendaPub = state.agenda.filter((a) => a.status === "published");
+      const agendaTerbaru = agendaPub.filter((a) => a.info_terbaru).slice(0, 4);
+      const listKT = document.getElementById("listKegiatanTerbaru");
+      listKT.innerHTML = agendaTerbaru.length
+        ? agendaTerbaru.map((ag) => `
+            <article class="card">
+              <div class="meta">${formatTanggalWaktu(ag.tanggal)} · ${escapeHTML(ag.lokasi || fullTitle)}</div>
+              <h3>${escapeHTML(ag.nama_kegiatan)}</h3>
+              <p>${escapeHTML(ag.deskripsi)}</p>
+            </article>
+          `).join("")
+        : `<p class="kosong">Belum ada kegiatan terbaru yang dipublikasikan.</p>`;
+
+      const beritaPub = state.berita.filter((b) => b.status === "published").slice(0, 6);
+      const listBerita = document.getElementById("listBerita");
+      listBerita.innerHTML = beritaPub.length
+        ? beritaPub.map((br) => `
+            <article class="card">
+              ${br.gambar ? `<img src="${br.gambar}" alt="${escapeHTML(br.judul)}">` : ""}
+              <div class="meta">${formatTanggal(br.tanggal)}</div>
+              <h3>${escapeHTML(br.judul)}</h3>
+              <p>${escapeHTML(br.ringkasan || br.isi.slice(0, 140))}</p>
+              <button class="btn btn-hijau btn-sm" style="margin-top:0.85rem;" onclick="bukaBerita('${br.id}')">Baca Selengkapnya</button>
+            </article>
+          `).join("")
+        : `<p class="kosong">Belum ada warta atau pengumuman yang dipublikasikan.</p>`;
+
+      const boxJadwal = document.getElementById("boxJadwal");
+      boxJadwal.innerHTML = agendaPub.length
+        ? `<div class="table-wrap"><table>
+            <thead><tr><th>Kegiatan</th><th>Waktu</th><th>Lokasi</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              ${agendaPub.map((jd) => `
+                <tr>
+                  <td><strong>${escapeHTML(jd.nama_kegiatan)}</strong></td>
+                  <td>${formatTanggalWaktu(jd.tanggal)}</td>
+                  <td>${escapeHTML(jd.lokasi || fullTitle)}</td>
+                  <td>${escapeHTML(jd.deskripsi)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table></div>`
+        : `<p class="kosong">Jadwal kegiatan belum tersedia.</p>`;
+
+      const galeriPub = state.galeri.filter((g) => g.status === "published").slice(0, 8);
+      const listGaleri = document.getElementById("listGaleri");
+      listGaleri.innerHTML = galeriPub.length
+        ? galeriPub.map((gl) => `
+            <article class="card">
+              ${gl.gambar ? `<img src="${gl.gambar}" alt="${escapeHTML(gl.judul)}">` : ""}
+              <h3>${escapeHTML(gl.judul)}</h3>
+              <p class="meta">${escapeHTML(gl.keterangan)}</p>
+            </article>
+          `).join("")
+        : `<p class="kosong">Belum ada foto galeri yang dipublikasikan.</p>`;
+
+      const kasPub = state.keuangan.filter((k) => k.status === "published");
+      const masuk = kasPub.filter((k) => k.jenis === "pemasukan").reduce((acc, k) => acc + Number(k.nominal || 0), 0);
+      const keluar = kasPub.filter((k) => k.jenis === "pengeluaran").reduce((acc, k) => acc + Number(k.nominal || 0), 0);
+      document.getElementById("pubPemasukan").textContent = formatRupiah(masuk);
+      document.getElementById("pubPengeluaran").textContent = formatRupiah(keluar);
+      document.getElementById("pubSaldo").textContent = formatRupiah(masuk - keluar);
+
+      const boxKas = document.getElementById("boxTabelKeuangan");
+      boxKas.innerHTML = kasPub.length
+        ? `<div class="table-wrap"><table>
+            <thead><tr><th>Tanggal</th><th>Jenis</th><th>Kategori</th><th>Uraian</th><th>Nominal</th><th>Lampiran</th></tr></thead>
+            <tbody>
+              ${kasPub.map((tr) => `
+                <tr>
+                  <td>${formatTanggal(tr.tanggal)}</td>
+                  <td>${tr.jenis === "pemasukan" ? "Penerimaan" : "Pengeluaran"}</td>
+                  <td>${escapeHTML(tr.kategori)}</td>
+                  <td>${escapeHTML(tr.uraian)}</td>
+                  <td><strong>${formatRupiah(tr.nominal)}</strong></td>
+                  <td>${renderLampiranCell(tr)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table></div>`
+        : `<p class="kosong">Belum ada data keuangan yang dipublikasikan.</p>`;
+
+      const mapsLink = resolveMapsLinkUrl(p);
+      const mapsEmbed = resolveMapsEmbedUrl(p);
+      document.getElementById("iframeMaps").src = mapsEmbed;
+
+      document.getElementById("boxKontak").innerHTML = `
+        <div class="contact-item">
+          <div class="contact-label">Alamat</div>
+          <div class="contact-value">${escapeHTML(p.alamat || "-")}</div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-label">Telepon / WhatsApp</div>
+          <div class="contact-value">${escapeHTML(p.telepon || "-")}</div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-label">Email</div>
+          <div class="contact-value">${escapeHTML(p.email || "-")}</div>
+        </div>
+        <div style="margin-top:1.05rem;">
+          <a href="${escapeHTML(mapsLink)}" target="_blank" rel="noopener noreferrer" class="btn btn-hijau btn-sm">
+            Buka di Google Maps
+          </a>
+        </div>
+      `;
+
+      document.getElementById("footerCatatan").textContent = p.catatan_footer || "";
+      document.getElementById("footerHakCipta").textContent = p.hak_cipta_footer;
+
+      applyTheme(state.tema);
+      applyHeroBanner(p, state.tema);
+    }
+
+    function bukaBerita(id) {
+      const state = loadState();
+      const item = state.berita.find((b) => String(b.id) === String(id));
+      if (!item) return;
+      document.getElementById("modalJudul").textContent = item.judul;
+      document.getElementById("modalTanggal").textContent = formatTanggal(item.tanggal);
+      document.getElementById("modalMediaWrap").innerHTML = item.gambar
+        ? `<img src="${item.gambar}" style="width:100%;max-height:300px;object-fit:cover;border-radius:7px;">`
+        : "";
+      document.getElementById("modalIsi").textContent = item.isi;
+      document.getElementById("modalDetail").classList.add("open");
+    }
+
+    function lihatBuktiGambar(id) {
+      const state = loadState();
+      const tr = state.keuangan.find((k) => String(k.id) === String(id));
+      if (!tr || !tr.lampiran_url) return;
+      document.getElementById("modalJudul").textContent = "Bukti Transaksi: " + tr.uraian;
+      document.getElementById("modalTanggal").textContent = `${tr.kategori} · ${formatTanggal(tr.tanggal)} · ${formatRupiah(tr.nominal)}`;
+      document.getElementById("modalMediaWrap").innerHTML = `<img src="${tr.lampiran_url}" style="width:100%;max-height:420px;object-fit:contain;border-radius:7px;background:#f5f6f4;">`;
+      document.getElementById("modalIsi").textContent = tr.lampiran_nama ? "Berkas: " + tr.lampiran_nama : "";
+      document.getElementById("modalDetail").classList.add("open");
+    }
+
+    document.getElementById("tutupModal").addEventListener("click", () => {
+      document.getElementById("modalDetail").classList.remove("open");
+    });
+
+    renderPublik();
+    // Ambil data terbaru dari Google Spreadsheet jika sudah terhubung
+    fetchStateFromGsheet().then((remoteState) => {
+      if (remoteState) renderPublik();
+    });
+  </script>
+</body>
+</html>

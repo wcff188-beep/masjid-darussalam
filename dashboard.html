@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Pengurus — Masjid Darussalam Al-Amin</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <style>
+    header { position: static; background: var(--hijau-tua); color: #ffffff; border-bottom: 2px solid var(--emas); }
+    .top-bar {
+      max-width: 1220px; margin: 0 auto; padding: 0.9rem 1.25rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
+    }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+    .dash-wrap { max-width: 1220px; margin: 0 auto; padding: 1.4rem 1.25rem 3rem; }
+
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid var(--garis);
+      padding-bottom: 0.75rem;
+    }
+    .tab-btn {
+      background: var(--putih);
+      color: var(--hijau-tua);
+      border: 1px solid var(--garis);
+      padding: 0.48rem 0.95rem;
+      border-radius: 7px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--hijau-tua);
+      color: #ffffff;
+      border-color: var(--hijau-tua);
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.95rem; margin-bottom: 1.35rem; }
+    .stat-card {
+      background: var(--putih); border-radius: 10px; padding: 1rem 1.15rem;
+      border: 1px solid var(--garis); border-top: 3px solid var(--hijau-tua);
+    }
+    .stat-card.highlight { border-top-color: var(--emas); }
+    .stat-label { font-size: 0.78rem; font-weight: 600; color: var(--abu); }
+    .stat-val { font-size: 1.25rem; font-weight: 800; color: var(--hijau-tua); margin-top: 0.2rem; }
+    .two-col { display: grid; grid-template-columns: 1.35fr 1fr; gap: 1.15rem; margin-bottom: 1.35rem; }
+    .panel {
+      background: var(--putih); border-radius: 10px; padding: 1.25rem;
+      border: 1px solid var(--garis); margin-bottom: 1.35rem;
+    }
+    .panel-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 0.5rem; margin-bottom: 0.95rem; padding-bottom: 0.6rem; border-bottom: 1px solid #edf2ef;
+    }
+    .panel-head h2 { border: none; padding: 0; margin: 0; font-size: 1.15rem; }
+    .sub-sec-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--hijau-tua);
+      margin: 1rem 0 0.6rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--garis);
+    }
+    .banner-preview-box {
+      border-radius: 8px;
+      padding: 1.25rem 1.4rem;
+      margin-bottom: 1rem;
+      border: 1px solid var(--garis);
+    }
+    .badge-status { display: inline-block; padding: 0.18rem 0.55rem; border-radius: 5px; font-size: 0.74rem; font-weight: 700; }
+    .st-published { background: #dff3e7; color: #0f5132; }
+    .st-draft { background: #fff3cd; color: #7a5200; }
+    .aksi-group { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+    .log-list { list-style: none; max-height: 260px; overflow-y: auto; }
+    .log-list li { padding: 0.52rem 0; border-bottom: 1px solid #eff3f1; font-size: 0.85rem; }
+    .log-meta { font-size: 0.75rem; color: var(--abu); }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; }
+    .field { margin-bottom: 0.82rem; }
+    .field label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--hijau-tua); margin-bottom: 0.28rem; }
+    .field small { display: block; font-size: 0.76rem; color: var(--abu); margin-top: 0.22rem; }
+    .field input[type="text"],
+    .field input[type="url"],
+    .field input[type="email"],
+    .field input[type="number"],
+    .field input[type="date"],
+    .field input[type="datetime-local"],
+    .field input[type="file"],
+    .field select,
+    .field textarea {
+      width: 100%; padding: 0.55rem 0.72rem; border: 1px solid #c9d4ce; border-radius: 7px;
+      font-size: 0.88rem; font-family: inherit; background: #ffffff; color: #18201c;
+    }
+    .field input[type="color"] {
+      width: 100%; height: 40px; padding: 0.18rem; border: 1px solid #c9d4ce; border-radius: 7px; cursor: pointer; background: #ffffff;
+    }
+    .field textarea { min-height: 86px; }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .preset-card {
+      border: 1px solid var(--garis);
+      border-radius: 8px;
+      padding: 0.75rem;
+      background: #fafcfb;
+      cursor: pointer;
+    }
+    .preset-card.aktif {
+      border-color: var(--emas);
+      background: #fffdf6;
+    }
+    .swatch-row {
+      display: flex;
+      gap: 0.3rem;
+      margin-bottom: 0.45rem;
+    }
+    .swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+    }
+
+    .preview-thumb { width: 124px; height: 70px; object-fit: cover; border-radius: 6px; border: 1px solid #cbd6d0; margin-top: 0.35rem; display: block; }
+    .lampiran-thumb { width: 54px; height: 40px; object-fit: cover; border-radius: 5px; border: 1px solid #cbd6d0; vertical-align: middle; }
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(8, 28, 20, 0.6);
+      z-index: 100; align-items: center; justify-content: center; padding: 1rem;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--putih); max-width: 650px; width: 100%; max-height: 90vh;
+      overflow-y: auto; border-radius: 10px; padding: 1.5rem; border-top: 3px solid var(--emas);
+    }
+    canvas { width: 100%; height: 220px; border: 1px solid #eef2f0; border-radius: 7px; }
+    @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top-bar">
+      <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
+        <strong>Dashboard DKM — Masjid Darussalam Al-Amin</strong>
+        <span class="sync-pill"><span class="sync-dot" id="syncDot"></span><span id="syncLabel">Memeriksa koneksi...</span></span>
+      </div>
+      <div class="top-actions">
+        <a href="index.html" class="btn btn-outline-light btn-sm">Beranda Publik</a>
+        <button class="btn btn-outline-light btn-sm" id="btnBukaDatabase">Database Sheets</button>
+        <button class="btn btn-emas btn-sm" id="btnBukaProfil">Profil, Peta &amp; Foto</button>
+        <button class="btn btn-outline-light btn-sm" id="btnLogout">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <main class="dash-wrap">
+      <div class="tab-bar" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="ringkasan" onclick="pindahTab('ringkasan')">Ringkasan</button>
+        <button type="button" class="tab-btn" data-tab="tema" onclick="pindahTab('tema')">Edit Tema &amp; Banner</button>
+        <button type="button" class="tab-btn" data-tab="keuangan" onclick="pindahTab('keuangan')">Keuangan</button>
+        <button type="button" class="tab-btn" data-tab="berita" onclick="pindahTab('berita')">Warta</button>
+        <button type="button" class="tab-btn" data-tab="agenda" onclick="pindahTab('agenda')">Agenda</button>
+        <button type="button" class="tab-btn" data-tab="galeri" onclick="pindahTab('galeri')">Galeri</button>
+      </div>
+
+      <!-- TAB 1: RINGKASAN & GRAFIK -->
+      <div class="tab-pane active" id="pane-ringkasan">
+        <section class="stats-grid">
+          <div class="stat-card"><div class="stat-label">Warta</div><div class="stat-val" id="statBerita">0</div></div>
+          <div class="stat-card"><div class="stat-label">Agenda</div><div class="stat-val" id="statAgenda">0</div></div>
+          <div class="stat-card"><div class="stat-label">Galeri</div><div class="stat-val" id="statGaleri">0</div></div>
+          <div class="stat-card"><div class="stat-label">Penerimaan</div><div class="stat-val" id="statMasuk">Rp 0</div></div>
+          <div class="stat-card"><div class="stat-label">Pengeluaran</div><div class="stat-val" id="statKeluar">Rp 0</div></div>
+          <div class="stat-card highlight"><div class="stat-label">Saldo Kas</div><div class="stat-val" id="statSaldo">Rp 0</div></div>
+        </section>
+
+        <section class="two-col">
+          <div class="panel">
+            <div class="panel-head"><h2>Grafik Arus Kas Bulanan</h2></div>
+            <canvas id="canvasGrafik" width="600" height="240"></canvas>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Log Aktivitas</h2></div>
+            <ul class="log-list" id="listLog"></ul>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 2: EDIT TEMA & WARNA BANNER -->
+      <div class="tab-pane" id="pane-tema">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Edit Tema &amp; Warna Banner</h2>
+              <p class="meta" style="margin-top:0.2rem;">Sesuaikan warna banner utama, warna halaman, kelengkungan sudut, dan ukuran teks.</p>
+            </div>
+            <button type="button" class="btn btn-draft btn-sm" onclick="resetTemaDefault()">Reset Bawaan</button>
+          </div>
+
+          <div id="bannerPreviewBox" class="banner-preview-box">
+            <div id="prevKicker" style="font-size:0.72rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;opacity:0.9;">PRATINJAU BANNER</div>
+            <div id="prevTitle" style="font-size:1.3rem;font-weight:800;text-transform:uppercase;margin-top:0.2rem;">MASJID DARUSSALAM <span id="prevSub" style="display:block;font-size:1rem;">AL-AMIN</span></div>
+            <div id="prevDesc" style="font-size:0.84rem;opacity:0.9;margin-top:0.3rem;">Pratinjau warna banner beranda.</div>
+          </div>
+
+          <div class="field"><label>Pilihan Tema</label></div>
+          <div class="preset-grid" id="presetGrid"></div>
+
+          <form id="formTema">
+            <div class="sub-sec-title">Warna Banner</div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="tBannerStart">Warna Awal Banner</label>
+                <input type="color" id="tBannerStart" value="#081c14">
+              </div>
+              <div class="field">
+                <label for="tBannerMid">Warna Tengah Banner</label>
+                <input type="color" id="tBannerMid" value="#0c3525">
+              </div>
+              <div class="field">
+                <label for="tBannerEnd">Warna Akhir Banner</label>
+                <input type="color" id="tBannerEnd" value="#17523b">
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="tBannerAccent">Warna Aksen Banner</label>
+                <input type="color" id="tBannerAccent" value="#d4a632">
+              </div>
+              <div class="field">
+                <label for="tBannerText">Warna Teks Banner</label>
+                <input type="color" id="tBannerText" value="#ffffff">
+              </div>
+            </div>
+
+            <div class="sub-sec-title">Warna Halaman</div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="tPrimary">Warna Utama</label>
+                <input type="color" id="tPrimary" value="#0c3525">
+              </div>
+              <div class="field">
+                <label for="tSecondary">Warna Sekunder</label>
+                <input type="color" id="tSecondary" value="#15523a">
+              </div>
+              <div class="field">
+                <label for="tAccent">Warna Aksen</label>
+                <input type="color" id="tAccent" value="#b88b1e">
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="tBg">Latar Halaman</label>
+                <input type="color" id="tBg" value="#f5f6f4">
+              </div>
+              <div class="field">
+                <label for="tSurface">Latar Kartu &amp; Tabel</label>
+                <input type="color" id="tSurface" value="#ffffff">
+              </div>
+              <div class="field">
+                <label for="tText">Warna Teks</label>
+                <input type="color" id="tText" value="#18201c">
+              </div>
+            </div>
+
+            <div class="sub-sec-title">Sudut &amp; Ukuran Huruf</div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="tRadius">Radius Sudut Kartu (px)</label>
+                <select id="tRadius">
+                  <option value="6">6px</option>
+                  <option value="10" selected>10px</option>
+                  <option value="14">14px</option>
+                  <option value="18">18px</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="tFontScale">Ukuran Huruf</label>
+                <select id="tFontScale">
+                  <option value="95">95%</option>
+                  <option value="100" selected>100%</option>
+                  <option value="106">106%</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="aksi-group" style="margin-top:0.45rem;">
+              <button type="submit" class="btn btn-hijau">Simpan Tema</button>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <!-- TAB 3: KEUANGAN -->
+      <div class="tab-pane" id="pane-keuangan">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Keuangan &amp; Lampiran (PDF / Gambar)</h2>
+              <p class="meta" style="margin-top:0.2rem;">Pencatatan kas masuk, kas keluar, dan lampiran bukti transaksi.</p>
+            </div>
+            <button class="btn btn-hijau btn-sm" onclick="bukaFormKeuangan()">+ Tambah Transaksi</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Tanggal</th><th>Jenis</th><th>Kategori</th><th>Uraian</th><th>Nominal</th><th>Lampiran</th><th>Status</th><th>Aksi</th></tr></thead>
+              <tbody id="tbodyKeuangan"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 4: BERITA -->
+      <div class="tab-pane" id="pane-berita">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Warta &amp; Pengumuman</h2>
+            <button class="btn btn-hijau btn-sm" onclick="bukaFormBerita()">+ Tambah Warta</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Judul</th><th>Status</th><th>Tanggal</th><th>Aksi</th></tr></thead>
+              <tbody id="tbodyBerita"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 5: AGENDA -->
+      <div class="tab-pane" id="pane-agenda">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Agenda &amp; Jadwal</h2>
+            <button class="btn btn-hijau btn-sm" onclick="bukaFormAgenda()">+ Tambah Agenda</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Kegiatan</th><th>Sorotan</th><th>Waktu</th><th>Status</th><th>Aksi</th></tr></thead>
+              <tbody id="tbodyAgenda"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 6: GALERI -->
+      <div class="tab-pane" id="pane-galeri">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Galeri Foto</h2>
+            <button class="btn btn-hijau btn-sm" onclick="bukaFormGaleri()">+ Tambah Foto</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Judul</th><th>Status</th><th>Tanggal</th><th>Aksi</th></tr></thead>
+              <tbody id="tbodyGaleri"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modalForm">
+    <div class="modal-box">
+      <h3 id="modalFormTitle" style="color:var(--hijau-tua);margin-bottom:1rem;"></h3>
+      <div id="modalFormBody"></div>
+    </div>
+  </div>
+
+  <script src="assets/js/app.js"></script>
+  <script>
+    if (localStorage.getItem(SESSION_KEY) !== "1") {
+      window.location.href = "login.html";
+    }
+
+    document.getElementById("btnLogout").addEventListener("click", () => {
+      localStorage.removeItem(SESSION_KEY);
+      window.location.href = "index.html";
+    });
+
+    let selectedPresetKey = loadState().tema.preset || "zamrud_emas";
+
+    function pindahTab(namaTab) {
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === namaTab);
+      });
+      document.querySelectorAll(".tab-pane").forEach((p) => {
+        p.classList.toggle("active", p.id === "pane-" + namaTab);
+      });
+      if (namaTab === "ringkasan") {
+        gambarGrafikKeuangan(loadState().keuangan);
+      } else if (namaTab === "tema") {
+        renderEditorTema();
+      }
+    }
+
+    function updateBannerPreviewFromInputs() {
+      const s = document.getElementById("tBannerStart").value;
+      const m = document.getElementById("tBannerMid").value;
+      const e = document.getElementById("tBannerEnd").value;
+      const acc = document.getElementById("tBannerAccent").value;
+      const txt = document.getElementById("tBannerText").value;
+      const p = loadState().profil;
+
+      const box = document.getElementById("bannerPreviewBox");
+      box.style.background = `linear-gradient(135deg, ${s} 0%, ${m} 55%, ${e} 100%)`;
+      box.style.color = txt;
+      document.getElementById("prevTitle").innerHTML =
+        `${escapeHTML(p.nama_masjid || "MASJID DARUSSALAM")}<span id="prevSub" style="display:block;font-size:1rem;color:${acc};">${escapeHTML(p.sub_nama_masjid || "AL-AMIN")}</span>`;
+    }
+
+    function bindBannerColorListeners() {
+      ["tBannerStart", "tBannerMid", "tBannerEnd", "tBannerAccent", "tBannerText"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("input", updateBannerPreviewFromInputs);
+      });
+    }
+
+    function renderPresetCards() {
+      const grid = document.getElementById("presetGrid");
+      grid.innerHTML = Object.entries(TEMA_PRESET).map(([key, pr]) => `
+        <div class="preset-card ${selectedPresetKey === key ? "aktif" : ""}" onclick="pilihPresetTema('${key}')">
+          <div class="swatch-row">
+            <span class="swatch" style="background:${pr.banner_mid};"></span>
+            <span class="swatch" style="background:${pr.banner_end};"></span>
+            <span class="swatch" style="background:${pr.banner_accent};"></span>
+            <span class="swatch" style="background:${pr.primary};"></span>
+          </div>
+          <div style="font-weight:700;font-size:0.88rem;color:var(--hijau-tua);">${escapeHTML(pr.nama)}</div>
+          <div style="font-size:0.76rem;color:var(--abu);margin-top:0.18rem;line-height:1.35;">${escapeHTML(pr.deskripsi)}</div>
+        </div>
+      `).join("");
+    }
+
+    function pilihPresetTema(key) {
+      const pr = TEMA_PRESET[key];
+      if (!pr) return;
+      selectedPresetKey = key;
+      document.getElementById("tPrimary").value = pr.primary;
+      document.getElementById("tSecondary").value = pr.secondary;
+      document.getElementById("tAccent").value = pr.accent;
+      document.getElementById("tBg").value = pr.bg;
+      document.getElementById("tSurface").value = pr.surface;
+      document.getElementById("tText").value = pr.text;
+      document.getElementById("tBannerStart").value = pr.banner_start;
+      document.getElementById("tBannerMid").value = pr.banner_mid;
+      document.getElementById("tBannerEnd").value = pr.banner_end;
+      document.getElementById("tBannerAccent").value = pr.banner_accent;
+      document.getElementById("tBannerText").value = pr.banner_text;
+      renderPresetCards();
+      updateBannerPreviewFromInputs();
+    }
+
+    function renderEditorTema() {
+      const t = loadState().tema;
+      selectedPresetKey = t.preset || "zamrud_emas";
+      document.getElementById("tPrimary").value = t.primary || "#0c3525";
+      document.getElementById("tSecondary").value = t.secondary || "#15523a";
+      document.getElementById("tAccent").value = t.accent || "#b88b1e";
+      document.getElementById("tBg").value = t.bg || "#f5f6f4";
+      document.getElementById("tSurface").value = t.surface || "#ffffff";
+      document.getElementById("tText").value = t.text || "#18201c";
+      document.getElementById("tBannerStart").value = t.banner_start || "#081c14";
+      document.getElementById("tBannerMid").value = t.banner_mid || "#0c3525";
+      document.getElementById("tBannerEnd").value = t.banner_end || "#17523b";
+      document.getElementById("tBannerAccent").value = t.banner_accent || "#d4a632";
+      document.getElementById("tBannerText").value = t.banner_text || "#ffffff";
+      document.getElementById("tRadius").value = String(t.radius || "10");
+      document.getElementById("tFontScale").value = String(t.font_scale || "100");
+      renderPresetCards();
+      updateBannerPreviewFromInputs();
+    }
+
+    function resetTemaDefault() {
+      const st = loadState();
+      st.tema = { ...defaultState.tema };
+      addLog(st, "Reset", "Tema & Banner", "Kembali ke bawaan");
+      if (saveState(st)) {
+        applyTheme(st.tema);
+        renderEditorTema();
+      }
+    }
+
+    bindBannerColorListeners();
+
+    document.getElementById("formTema").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const st = loadState();
+      st.tema = {
+        preset: selectedPresetKey,
+        primary: document.getElementById("tPrimary").value,
+        secondary: document.getElementById("tSecondary").value,
+        accent: document.getElementById("tAccent").value,
+        bg: document.getElementById("tBg").value,
+        surface: document.getElementById("tSurface").value,
+        text: document.getElementById("tText").value,
+        banner_start: document.getElementById("tBannerStart").value,
+        banner_mid: document.getElementById("tBannerMid").value,
+        banner_end: document.getElementById("tBannerEnd").value,
+        banner_accent: document.getElementById("tBannerAccent").value,
+        banner_text: document.getElementById("tBannerText").value,
+        radius: document.getElementById("tRadius").value,
+        font_scale: document.getElementById("tFontScale").value
+      };
+      addLog(st, "Simpan", "Tema & Banner", TEMA_PRESET[selectedPresetKey]?.nama || "Kustom");
+      if (saveState(st)) {
+        applyTheme(st.tema);
+        updateBannerPreviewFromInputs();
+        alert("Tema disimpan.");
+      }
+    });
+
+    function tutupModal() {
+      document.getElementById("modalForm").classList.remove("open");
+    }
+
+    function gambarGrafikKeuangan(keuanganList) {
+      const canvas = document.getElementById("canvasGrafik");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const t = loadState().tema || defaultState.tema;
+      const perBulan = {};
+      keuanganList.forEach((item) => {
+        const key = (item.tanggal || "").slice(0, 7) || "Lainnya";
+        if (!perBulan[key]) perBulan[key] = { masuk: 0, keluar: 0 };
+        if (item.jenis === "pemasukan") perBulan[key].masuk += Number(item.nominal || 0);
+        else perBulan[key].keluar += Number(item.nominal || 0);
+      });
+
+      const labels = Object.keys(perBulan).sort();
+      if (!labels.length) {
+        ctx.fillStyle = "#5c6962";
+        ctx.font = "13px sans-serif";
+        ctx.fillText("Belum ada transaksi untuk grafik.", 20, 115);
+        return;
+      }
+
+      const maxVal = Math.max(
+        1,
+        ...labels.map((l) => Math.max(perBulan[l].masuk, perBulan[l].keluar))
+      );
+      const padL = 50, padB = 35, padT = 25, padR = 20;
+      const chartW = canvas.width - padL - padR;
+      const chartH = canvas.height - padT - padB;
+      const groupW = chartW / labels.length;
+      const barW = Math.min(28, groupW * 0.32);
+
+      ctx.strokeStyle = "#cbd6d0";
+      ctx.beginPath();
+      ctx.moveTo(padL, padT);
+      ctx.lineTo(padL, padT + chartH);
+      ctx.lineTo(padL + chartW, padT + chartH);
+      ctx.stroke();
+
+      labels.forEach((lbl, idx) => {
+        const cx = padL + idx * groupW + groupW / 2;
+        const hMasuk = (perBulan[lbl].masuk / maxVal) * chartH;
+        const hKeluar = (perBulan[lbl].keluar / maxVal) * chartH;
+
+        ctx.fillStyle = t.secondary || "#15523a";
+        ctx.fillRect(cx - barW - 2, padT + chartH - hMasuk, barW, hMasuk);
+
+        ctx.fillStyle = t.accent || "#b88b1e";
+        ctx.fillRect(cx + 2, padT + chartH - hKeluar, barW, hKeluar);
+
+        ctx.fillStyle = t.text || "#18201c";
+        ctx.font = "11px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(lbl, cx, padT + chartH + 18);
+      });
+
+      ctx.fillStyle = t.secondary || "#15523a";
+      ctx.fillRect(padL, 6, 12, 12);
+      ctx.fillStyle = t.text || "#18201c";
+      ctx.textAlign = "left";
+      ctx.fillText("Penerimaan", padL + 16, 16);
+
+      ctx.fillStyle = t.accent || "#b88b1e";
+      ctx.fillRect(padL + 105, 6, 12, 12);
+      ctx.fillStyle = t.text || "#18201c";
+      ctx.fillText("Pengeluaran", padL + 121, 16);
+    }
+
+    function renderLampiranAdmin(k) {
+      if (!k.lampiran_url) return `<span class="meta">-</span>`;
+      if (isPdfLampiran(k)) {
+        return `<a href="${k.lampiran_url}" download="${escapeHTML(k.lampiran_nama || "dokumen-keuangan.pdf")}" class="btn btn-draft btn-sm">${escapeHTML(k.lampiran_nama || "PDF")}</a>`;
+      }
+      return `<img src="${k.lampiran_url}" alt="${escapeHTML(k.lampiran_nama || "Bukti")}" class="lampiran-thumb">`;
+    }
+
+    function renderDashboard() {
+      const state = loadState();
+      applyTheme(state.tema);
+      applyBackgroundPhoto(state.profil.foto_background);
+      renderEditorTema();
+
+      document.getElementById("statBerita").textContent = state.berita.length;
+      document.getElementById("statAgenda").textContent = state.agenda.length;
+      document.getElementById("statGaleri").textContent = state.galeri.length;
+
+      const masuk = state.keuangan.filter((k) => k.jenis === "pemasukan").reduce((a, b) => a + Number(b.nominal || 0), 0);
+      const keluar = state.keuangan.filter((k) => k.jenis === "pengeluaran").reduce((a, b) => a + Number(b.nominal || 0), 0);
+      document.getElementById("statMasuk").textContent = formatRupiah(masuk);
+      document.getElementById("statKeluar").textContent = formatRupiah(keluar);
+      document.getElementById("statSaldo").textContent = formatRupiah(masuk - keluar);
+
+      gambarGrafikKeuangan(state.keuangan);
+
+      const listLog = document.getElementById("listLog");
+      listLog.innerHTML = state.logs.length
+        ? state.logs.map((l) => `
+            <li>
+              <div><strong>${escapeHTML(l.aksi)}</strong> · ${escapeHTML(l.modul)} — ${escapeHTML(l.detail)}</div>
+              <div class="log-meta">${escapeHTML(l.waktu)} · ${escapeHTML(l.pengguna)}</div>
+            </li>
+          `).join("")
+        : `<li class="log-meta">Belum ada log aktivitas.</li>`;
+
+      document.getElementById("tbodyBerita").innerHTML = state.berita.length
+        ? state.berita.map((b) => `
+            <tr>
+              <td>${escapeHTML(b.judul)}</td>
+              <td><span class="badge-status ${b.status === "published" ? "st-published" : "st-draft"}">${b.status === "published" ? "Terbit" : "Draft"}</span></td>
+              <td>${formatTanggal(b.tanggal)}</td>
+              <td><div class="aksi-group">
+                <button class="btn btn-hijau btn-sm" onclick="bukaFormBerita('${b.id}')">Edit</button>
+                <button class="btn ${b.status === "draft" ? "btn-emas" : "btn-draft"} btn-sm" onclick="toggleStatus('berita','${b.id}')">${b.status === "draft" ? "Terbitkan" : "Draft"}</button>
+                <button class="btn btn-hapus btn-sm" onclick="hapusItem('berita','${b.id}')">Hapus</button>
+              </div></td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="4">Belum ada warta.</td></tr>`;
+
+      document.getElementById("tbodyAgenda").innerHTML = state.agenda.length
+        ? state.agenda.map((a) => `
+            <tr>
+              <td>${escapeHTML(a.nama_kegiatan)}</td>
+              <td>${a.info_terbaru ? "Ya" : "Tidak"}</td>
+              <td>${formatTanggalWaktu(a.tanggal)}</td>
+              <td><span class="badge-status ${a.status === "published" ? "st-published" : "st-draft"}">${a.status === "published" ? "Terbit" : "Draft"}</span></td>
+              <td><div class="aksi-group">
+                <button class="btn btn-hijau btn-sm" onclick="bukaFormAgenda('${a.id}')">Edit</button>
+                <button class="btn ${a.status === "draft" ? "btn-emas" : "btn-draft"} btn-sm" onclick="toggleStatus('agenda','${a.id}')">${a.status === "draft" ? "Terbitkan" : "Draft"}</button>
+                <button class="btn btn-hapus btn-sm" onclick="hapusItem('agenda','${a.id}')">Hapus</button>
+              </div></td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="5">Belum ada agenda.</td></tr>`;
+
+      document.getElementById("tbodyGaleri").innerHTML = state.galeri.length
+        ? state.galeri.map((g) => `
+            <tr>
+              <td>${escapeHTML(g.judul)}</td>
+              <td><span class="badge-status ${g.status === "published" ? "st-published" : "st-draft"}">${g.status === "published" ? "Terbit" : "Draft"}</span></td>
+              <td>${formatTanggal(g.tanggal)}</td>
+              <td><div class="aksi-group">
+                <button class="btn btn-hijau btn-sm" onclick="bukaFormGaleri('${g.id}')">Edit</button>
+                <button class="btn ${g.status === "draft" ? "btn-emas" : "btn-draft"} btn-sm" onclick="toggleStatus('galeri','${g.id}')">${g.status === "draft" ? "Terbitkan" : "Draft"}</button>
+                <button class="btn btn-hapus btn-sm" onclick="hapusItem('galeri','${g.id}')">Hapus</button>
+              </div></td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="4">Belum ada foto galeri.</td></tr>`;
+
+      document.getElementById("tbodyKeuangan").innerHTML = state.keuangan.length
+        ? state.keuangan.map((k) => `
+            <tr>
+              <td>${formatTanggal(k.tanggal)}</td>
+              <td>${k.jenis === "pemasukan" ? "Penerimaan" : "Pengeluaran"}</td>
+              <td>${escapeHTML(k.kategori)}</td>
+              <td>${escapeHTML(k.uraian)}</td>
+              <td>${formatRupiah(k.nominal)}</td>
+              <td>${renderLampiranAdmin(k)}</td>
+              <td><span class="badge-status ${k.status === "published" ? "st-published" : "st-draft"}">${k.status === "published" ? "Terbit" : "Draft"}</span></td>
+              <td><div class="aksi-group">
+                <button class="btn btn-hijau btn-sm" onclick="bukaFormKeuangan('${k.id}')">Edit</button>
+                <button class="btn ${k.status === "draft" ? "btn-emas" : "btn-draft"} btn-sm" onclick="toggleStatus('keuangan','${k.id}')">${k.status === "draft" ? "Terbitkan" : "Draft"}</button>
+                <button class="btn btn-hapus btn-sm" onclick="hapusItem('keuangan','${k.id}')">Hapus</button>
+              </div></td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="8">Belum ada transaksi keuangan.</td></tr>`;
+    }
+
+    function toggleStatus(koleksi, id) {
+      const state = loadState();
+      const item = state[koleksi].find((x) => String(x.id) === String(id));
+      if (!item) return;
+      item.status = item.status === "draft" ? "published" : "draft";
+      addLog(state, `Status (${item.status})`, koleksi.toUpperCase(), item.judul || item.nama_kegiatan || item.uraian);
+      if (saveState(state)) renderDashboard();
+    }
+
+    function hapusItem(koleksi, id) {
+      if (!confirm("Hapus data ini?")) return;
+      const state = loadState();
+      const idx = state[koleksi].findIndex((x) => String(x.id) === String(id));
+      if (idx === -1) return;
+      const nama = state[koleksi][idx].judul || state[koleksi][idx].nama_kegiatan || state[koleksi][idx].uraian;
+      state[koleksi].splice(idx, 1);
+      addLog(state, "Hapus", koleksi.toUpperCase(), nama);
+      if (saveState(state)) renderDashboard();
+    }
+
+    document.getElementById("btnBukaProfil").addEventListener("click", () => {
+      const state = loadState();
+      const p = state.profil;
+      document.getElementById("modalFormTitle").textContent = "Profil, Peta & Foto";
+      document.getElementById("modalFormBody").innerHTML = `
+        <form id="fProfil">
+          <div class="field"><label>Label Atas Banner</label><input type="text" id="pKicker" value="${escapeHTML(p.kicker_hero)}"></div>
+          <div class="form-grid">
+            <div class="field"><label>Nama Utama</label><input type="text" id="pNama" value="${escapeHTML(p.nama_masjid)}" required></div>
+            <div class="field"><label>Sub Nama</label><input type="text" id="pSubNama" value="${escapeHTML(p.sub_nama_masjid)}"></div>
+          </div>
+          <div class="field"><label>Deskripsi Banner</label><textarea id="pTagline">${escapeHTML(p.tagline)}</textarea></div>
+
+          <div class="field">
+            <label>Foto Background Banner (opsional)</label>
+            <input type="file" id="pHero" accept="image/*">
+            ${p.foto_hero ? `
+              <img src="${p.foto_hero}" class="preview-thumb" alt="Pratinjau Hero">
+              <button type="button" class="btn btn-draft btn-sm" style="margin-top:0.35rem;" id="btnHapusHero">Hapus Foto Banner</button>
+            ` : ""}
+          </div>
+
+          <div class="field">
+            <label>Foto Background Halaman (opsional)</label>
+            <input type="file" id="pBg" accept="image/*">
+            ${p.foto_background ? `
+              <img src="${p.foto_background}" class="preview-thumb" alt="Pratinjau Background">
+              <button type="button" class="btn btn-draft btn-sm" style="margin-top:0.35rem;" id="btnHapusBg">Hapus Foto Halaman</button>
+            ` : ""}
+          </div>
+
+          <div class="field">
+            <label>Logo Masjid (opsional)</label>
+            <input type="file" id="pLogo" accept="image/*">
+            ${p.logo ? `<img src="${p.logo}" class="preview-thumb" alt="Pratinjau Logo">` : ""}
+          </div>
+
+          <div class="field"><label>Sambutan</label><textarea id="pSambutan">${escapeHTML(p.sambutan)}</textarea></div>
+          <div class="field"><label>Profil Masjid</label><textarea id="pProfil">${escapeHTML(p.profil_singkat)}</textarea></div>
+
+          <div class="field"><label>Alamat</label><textarea id="pAlamat">${escapeHTML(p.alamat)}</textarea></div>
+          <div class="field">
+            <label>URL / Kode Embed Google Maps</label>
+            <input type="text" id="pMapsEmbed" value="${escapeHTML(p.maps_embed_url || "")}" placeholder="Tempel URL embed atau kode iframe Google Maps">
+            <small>Kosongkan untuk memakai alamat masjid otomatis.</small>
+          </div>
+          <div class="field">
+            <label>Link Google Maps</label>
+            <input type="url" id="pMapsLink" value="${escapeHTML(p.maps_link_url || "")}" placeholder="https://maps.app.goo.gl/...">
+          </div>
+
+          <div class="form-grid">
+            <div class="field"><label>Telepon / WA</label><input type="text" id="pTelp" value="${escapeHTML(p.telepon)}"></div>
+            <div class="field"><label>Email</label><input type="email" id="pEmail" value="${escapeHTML(p.email)}"></div>
+          </div>
+          <div class="field"><label>Catatan Footer</label><textarea id="pFooterCatatan">${escapeHTML(p.catatan_footer)}</textarea></div>
+          <div class="field"><label>Hak Cipta Footer</label><input type="text" id="pFooterHak" value="${escapeHTML(p.hak_cipta_footer)}"></div>
+          <div class="aksi-group" style="margin-top:0.9rem;">
+            <button type="submit" class="btn btn-hijau">Simpan</button>
+            <button type="button" class="btn btn-draft" onclick="tutupModal()">Batal</button>
+          </div>
+        </form>
+      `;
+      document.getElementById("modalForm").classList.add("open");
+
+      let hapusBgFlag = false;
+      let hapusHeroFlag = false;
+
+      const btnHapusBg = document.getElementById("btnHapusBg");
+      if (btnHapusBg) btnHapusBg.addEventListener("click", () => { hapusBgFlag = true; btnHapusBg.textContent = "Akan dihapus saat disimpan"; });
+
+      const btnHapusHero = document.getElementById("btnHapusHero");
+      if (btnHapusHero) btnHapusHero.addEventListener("click", () => { hapusHeroFlag = true; btnHapusHero.textContent = "Akan dihapus saat disimpan"; });
+
+      document.getElementById("fProfil").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const st = loadState();
+        const bgFile = await readFileAsData(document.getElementById("pBg"));
+        const heroFile = await readFileAsData(document.getElementById("pHero"));
+        const logoFile = await readFileAsData(document.getElementById("pLogo"));
+
+        st.profil = {
+          kicker_hero: document.getElementById("pKicker").value.trim(),
+          nama_masjid: document.getElementById("pNama").value.trim(),
+          sub_nama_masjid: document.getElementById("pSubNama").value.trim(),
+          tagline: document.getElementById("pTagline").value.trim(),
+          sambutan: document.getElementById("pSambutan").value.trim(),
+          profil_singkat: document.getElementById("pProfil").value.trim(),
+          foto_background: bgFile ? bgFile.dataUrl : (hapusBgFlag ? "" : st.profil.foto_background),
+          foto_hero: heroFile ? heroFile.dataUrl : (hapusHeroFlag ? "" : st.profil.foto_hero),
+          logo: logoFile ? logoFile.dataUrl : st.profil.logo,
+          alamat: document.getElementById("pAlamat").value.trim(),
+          maps_embed_url: document.getElementById("pMapsEmbed").value.trim(),
+          maps_link_url: document.getElementById("pMapsLink").value.trim(),
+          telepon: document.getElementById("pTelp").value.trim(),
+          email: document.getElementById("pEmail").value.trim(),
+          catatan_footer: document.getElementById("pFooterCatatan").value.trim(),
+          hak_cipta_footer: document.getElementById("pFooterHak").value.trim()
+        };
+        addLog(st, "Simpan", "Profil, Maps & Foto", st.profil.nama_masjid);
+        if (saveState(st)) {
+          tutupModal();
+          renderDashboard();
+        }
+      });
+    });
+
+    function bukaFormBerita(id = null) {
+      const state = loadState();
+      const item = id ? state.berita.find((b) => String(b.id) === String(id)) : null;
+      document.getElementById("modalFormTitle").textContent = item ? "Edit Warta" : "Tambah Warta";
+      document.getElementById("modalFormBody").innerHTML = `
+        <form id="fBerita">
+          <div class="field"><label>Judul</label><input type="text" id="bJudul" value="${escapeHTML(item ? item.judul : "")}" required></div>
+          <div class="field"><label>Ringkasan</label><input type="text" id="bRingkasan" value="${escapeHTML(item ? item.ringkasan : "")}"></div>
+          <div class="field"><label>Isi</label><textarea id="bIsi" required>${escapeHTML(item ? item.isi : "")}</textarea></div>
+          <div class="field"><label>Gambar (opsional)</label><input type="file" id="bGambar" accept="image/*"></div>
+          <div class="field"><label>Status</label>
+            <select id="bStatus">
+              <option value="draft" ${item && item.status === "draft" ? "selected" : ""}>Draft</option>
+              <option value="published" ${!item || item.status === "published" ? "selected" : ""}>Terbitkan</option>
+            </select>
+          </div>
+          <div class="aksi-group">
+            <button type="submit" class="btn btn-hijau">Simpan</button>
+            <button type="button" class="btn btn-draft" onclick="tutupModal()">Batal</button>
+          </div>
+        </form>
+      `;
+      document.getElementById("modalForm").classList.add("open");
+
+      document.getElementById("fBerita").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const st = loadState();
+        const imgFile = await readFileAsData(document.getElementById("bGambar"));
+        const payload = {
+          id: item ? item.id : String(Date.now()),
+          judul: document.getElementById("bJudul").value.trim(),
+          ringkasan: document.getElementById("bRingkasan").value.trim(),
+          isi: document.getElementById("bIsi").value.trim(),
+          gambar: imgFile ? imgFile.dataUrl : (item ? item.gambar : ""),
+          status: document.getElementById("bStatus").value,
+          tanggal: item ? item.tanggal : new Date().toISOString()
+        };
+        if (item) {
+          const i = st.berita.findIndex((b) => String(b.id) === String(item.id));
+          st.berita[i] = payload;
+        } else {
+          st.berita.unshift(payload);
+        }
+        addLog(st, `${item ? "Edit" : "Tambah"} (${payload.status})`, "Warta", payload.judul);
+        if (saveState(st)) {
+          tutupModal();
+          renderDashboard();
+        }
+      });
+    }
+
+    function bukaFormAgenda(id = null) {
+      const state = loadState();
+      const item = id ? state.agenda.find((a) => String(a.id) === String(id)) : null;
+      document.getElementById("modalFormTitle").textContent = item ? "Edit Agenda" : "Tambah Agenda";
+      document.getElementById("modalFormBody").innerHTML = `
+        <form id="fAgenda">
+          <div class="field"><label>Nama Kegiatan</label><input type="text" id="aNama" value="${escapeHTML(item ? item.nama_kegiatan : "")}" required></div>
+          <div class="field"><label>Deskripsi</label><textarea id="aDesk">${escapeHTML(item ? item.deskripsi : "")}</textarea></div>
+          <div class="form-grid">
+            <div class="field"><label>Waktu</label><input type="datetime-local" id="aTgl" value="${escapeHTML(item ? item.tanggal : "")}" required></div>
+            <div class="field"><label>Lokasi</label><input type="text" id="aLok" value="${escapeHTML(item ? item.lokasi : "")}"></div>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Tampil di Sorotan Kegiatan Terbaru?</label>
+              <select id="aTerbaru">
+                <option value="1" ${!item || item.info_terbaru ? "selected" : ""}>Ya</option>
+                <option value="0" ${item && !item.info_terbaru ? "selected" : ""}>Tidak</option>
+              </select>
+            </div>
+            <div class="field"><label>Status</label>
+              <select id="aStatus">
+                <option value="draft" ${item && item.status === "draft" ? "selected" : ""}>Draft</option>
+                <option value="published" ${!item || item.status === "published" ? "selected" : ""}>Terbitkan</option>
+              </select>
+            </div>
+          </div>
+          <div class="aksi-group">
+            <button type="submit" class="btn btn-hijau">Simpan</button>
+            <button type="button" class="btn btn-draft" onclick="tutupModal()">Batal</button>
+          </div>
+        </form>
+      `;
+      document.getElementById("modalForm").classList.add("open");
+
+      document.getElementById("fAgenda").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const st = loadState();
+        const payload = {
+          id: item ? item.id : String(Date.now()),
+          nama_kegiatan: document.getElementById("aNama").value.trim(),
+          deskripsi: document.getElementById("aDesk").value.trim(),
+          tanggal: document.getElementById("aTgl").value,
+          lokasi: document.getElementById("aLok").value.trim(),
+          info_terbaru: document.getElementById("aTerbaru").value === "1",
+          status: document.getElementById("aStatus").value
+        };
+        if (item) {
+          const i = st.agenda.findIndex((a) => String(a.id) === String(item.id));
+          st.agenda[i] = payload;
+        } else {
+          st.agenda.unshift(payload);
+        }
+        addLog(st, `${item ? "Edit" : "Tambah"} (${payload.status})`, "Agenda", payload.nama_kegiatan);
+        if (saveState(st)) {
+          tutupModal();
+          renderDashboard();
+        }
+      });
+    }
+
+    function bukaFormGaleri(id = null) {
+      const state = loadState();
+      const item = id ? state.galeri.find((g) => String(g.id) === String(id)) : null;
+      document.getElementById("modalFormTitle").textContent = item ? "Edit Foto" : "Tambah Foto";
+      document.getElementById("modalFormBody").innerHTML = `
+        <form id="fGaleri">
+          <div class="field"><label>Judul</label><input type="text" id="gJudul" value="${escapeHTML(item ? item.judul : "")}" required></div>
+          <div class="field"><label>Keterangan</label><textarea id="gKet">${escapeHTML(item ? item.keterangan : "")}</textarea></div>
+          <div class="field"><label>File Foto ${item ? "(kosongkan jika tidak diganti)" : ""}</label><input type="file" id="gFoto" accept="image/*" ${item ? "" : "required"}></div>
+          <div class="field"><label>Status</label>
+            <select id="gStatus">
+              <option value="draft" ${item && item.status === "draft" ? "selected" : ""}>Draft</option>
+              <option value="published" ${!item || item.status === "published" ? "selected" : ""}>Terbitkan</option>
+            </select>
+          </div>
+          <div class="aksi-group">
+            <button type="submit" class="btn btn-hijau">Simpan</button>
+            <button type="button" class="btn btn-draft" onclick="tutupModal()">Batal</button>
+          </div>
+        </form>
+      `;
+      document.getElementById("modalForm").classList.add("open");
+
+      document.getElementById("fGaleri").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const st = loadState();
+        const imgFile = await readFileAsData(document.getElementById("gFoto"));
+        const payload = {
+          id: item ? item.id : String(Date.now()),
+          judul: document.getElementById("gJudul").value.trim(),
+          keterangan: document.getElementById("gKet").value.trim(),
+          gambar: imgFile ? imgFile.dataUrl : (item ? item.gambar : ""),
+          status: document.getElementById("gStatus").value,
+          tanggal: item ? item.tanggal : new Date().toISOString()
+        };
+        if (item) {
+          const i = st.galeri.findIndex((g) => String(g.id) === String(item.id));
+          st.galeri[i] = payload;
+        } else {
+          st.galeri.unshift(payload);
+        }
+        addLog(st, `${item ? "Edit" : "Tambah"} (${payload.status})`, "Galeri", payload.judul);
+        if (saveState(st)) {
+          tutupModal();
+          renderDashboard();
+        }
+      });
+    }
+
+    function bukaFormKeuangan(id = null) {
+      const state = loadState();
+      const item = id ? state.keuangan.find((k) => String(k.id) === String(id)) : null;
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById("modalFormTitle").textContent = item ? "Edit Transaksi" : "Tambah Transaksi";
+      document.getElementById("modalFormBody").innerHTML = `
+        <form id="fKas">
+          <div class="form-grid">
+            <div class="field"><label>Jenis</label>
+              <select id="kJenis">
+                <option value="pemasukan" ${!item || item.jenis === "pemasukan" ? "selected" : ""}>Penerimaan</option>
+                <option value="pengeluaran" ${item && item.jenis === "pengeluaran" ? "selected" : ""}>Pengeluaran</option>
+              </select>
+            </div>
+            <div class="field"><label>Tanggal</label><input type="date" id="kTgl" value="${escapeHTML(item ? item.tanggal : today)}" required></div>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Kategori</label><input type="text" id="kKat" placeholder="Infaq Jumat, Operasional, Sosial" value="${escapeHTML(item ? item.kategori : "")}" required></div>
+            <div class="field"><label>Nominal (Rp)</label><input type="number" id="kNom" min="0" step="100" placeholder="500000" value="${item ? item.nominal : ""}" required></div>
+          </div>
+          <div class="field"><label>Uraian</label><input type="text" id="kUraian" placeholder="Keterangan transaksi" value="${escapeHTML(item ? item.uraian : "")}" required></div>
+
+          <div class="field">
+            <label>Lampiran Bukti PDF atau Gambar (opsional)</label>
+            <input type="file" id="kLampiran" accept="application/pdf,image/*">
+            <small>Mendukung file PDF atau gambar.</small>
+            ${item && item.lampiran_url ? `
+              <div style="margin-top:0.45rem;display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+                <span class="meta" style="margin:0;">Lampiran: <strong>${escapeHTML(item.lampiran_nama || "File")}</strong></span>
+                <button type="button" class="btn btn-draft btn-sm" id="btnHapusLampiran">Hapus Lampiran</button>
+              </div>
+            ` : ""}
+          </div>
+
+          <div class="field"><label>Status</label>
+            <select id="kStatus">
+              <option value="draft" ${item && item.status === "draft" ? "selected" : ""}>Draft</option>
+              <option value="published" ${!item || item.status === "published" ? "selected" : ""}>Terbitkan</option>
+            </select>
+          </div>
+          <div class="aksi-group">
+            <button type="submit" class="btn btn-hijau">Simpan</button>
+            <button type="button" class="btn btn-draft" onclick="tutupModal()">Batal</button>
+          </div>
+        </form>
+      `;
+      document.getElementById("modalForm").classList.add("open");
+
+      let hapusLampiranFlag = false;
+      const btnHapusLampiran = document.getElementById("btnHapusLampiran");
+      if (btnHapusLampiran) {
+        btnHapusLampiran.addEventListener("click", () => {
+          hapusLampiranFlag = true;
+          btnHapusLampiran.textContent = "Akan dihapus saat disimpan";
+        });
+      }
+
+      document.getElementById("fKas").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const st = loadState();
+        const fileData = await readFileAsData(document.getElementById("kLampiran"));
+
+        let lampiranUrl = item ? (item.lampiran_url || "") : "";
+        let lampiranNama = item ? (item.lampiran_nama || "") : "";
+        let lampiranTipe = item ? (item.lampiran_tipe || "") : "";
+
+        if (fileData && fileData.dataUrl) {
+          lampiranUrl = fileData.dataUrl;
+          lampiranNama = fileData.name;
+          lampiranTipe = fileData.type;
+        } else if (hapusLampiranFlag) {
+          lampiranUrl = "";
+          lampiranNama = "";
+          lampiranTipe = "";
+        }
+
+        const payload = {
+          id: item ? item.id : String(Date.now()),
+          jenis: document.getElementById("kJenis").value,
+          tanggal: document.getElementById("kTgl").value,
+          kategori: document.getElementById("kKat").value.trim(),
+          nominal: Number(document.getElementById("kNom").value || 0),
+          uraian: document.getElementById("kUraian").value.trim(),
+          lampiran_url: lampiranUrl,
+          lampiran_nama: lampiranNama,
+          lampiran_tipe: lampiranTipe,
+          status: document.getElementById("kStatus").value
+        };
+
+        if (item) {
+          const i = st.keuangan.findIndex((k) => String(k.id) === String(item.id));
+          st.keuangan[i] = payload;
+        } else {
+          st.keuangan.unshift(payload);
+        }
+        addLog(st, `${item ? "Edit" : "Tambah"} (${payload.status})`, "Keuangan", payload.uraian);
+        if (saveState(st)) {
+          tutupModal();
+          renderDashboard();
+        }
+      });
+    }
+
+    
+    document.getElementById("btnBukaDatabase").addEventListener("click", () => {
+      const currentUrl = getGsheetUrl();
+      document.getElementById("modalFormTitle").textContent = "Koneksi Database Google Spreadsheet";
+      document.getElementById("modalFormBody").innerHTML = `
+        <form id="fDatabase">
+          <div class="field">
+            <label for="dbWebAppUrl">URL Web App Google Apps Script</label>
+            <input type="url" id="dbWebAppUrl" value="${escapeHTML(currentUrl)}" placeholder="https://script.google.com/macros/s/.../exec">
+            <small>Tempel URL deployment Web App dari Google Apps Script Anda. Kosongkan jika ingin memakai penyimpanan lokal browser saja.</small>
+          </div>
+          <div class="aksi-group" style="margin-top:0.9rem;">
+            <button type="submit" class="btn btn-hijau">Simpan &amp; Muat Data</button>
+            <button type="button" class="btn btn-emas" id="btnPushManual">Kirim Data Lokal ke Sheets</button>
+            <button type="button" class="btn btn-draft" onclick="tutupModal()">Tutup</button>
+          </div>
+        </form>
+      `;
+      document.getElementById("modalForm").classList.add("open");
+
+      document.getElementById("fDatabase").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const urlVal = document.getElementById("dbWebAppUrl").value.trim();
+        setGsheetUrl(urlVal);
+        if (!urlVal) {
+          updateSyncBadge("offline", "Mode Lokal");
+          tutupModal();
+          return;
+        }
+        const remote = await fetchStateFromGsheet();
+        if (remote) {
+          tutupModal();
+          renderDashboard();
+          alert("Berhasil terhubung dan memuat data dari Google Spreadsheet!");
+        } else {
+          alert("Gagal terhubung ke URL tersebut. Pastikan akses Web App diatur ke 'Anyone' (Siapa saja).");
+        }
+      });
+
+      document.getElementById("btnPushManual").addEventListener("click", async () => {
+        const urlVal = document.getElementById("dbWebAppUrl").value.trim();
+        if (!urlVal) {
+          alert("Masukkan URL Web App Google Apps Script terlebih dahulu.");
+          return;
+        }
+        setGsheetUrl(urlVal);
+        const ok = await pushStateToGsheet(loadState());
+        if (ok) {
+          alert("Seluruh data saat ini berhasil dikirim ke Google Spreadsheet!");
+        } else {
+          alert("Gagal mengirim data. Periksa URL dan izin akses Web App.");
+        }
+      });
+    });
+
+    renderDashboard();
+    fetchStateFromGsheet().then((remote) => {
+      if (remote) renderDashboard();
+    });
+  </script>
+</body>
+</html>
