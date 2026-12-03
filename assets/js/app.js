@@ -2,10 +2,6 @@ const STORAGE_KEY = "masjid_darussalam_al_amin_v10";
 const SESSION_KEY = "masjid_darussalam_admin_logged_in";
 const GSHEET_URL_KEY = "masjid_darussalam_gsheet_api_url";
 
-// Anda juga bisa menempelkan URL Web App Google Apps Script secara permanen di bawah ini
-// agar langsung terhubung di semua perangkat tanpa perlu input manual di dashboard:
-const DEFAULT_GSHEET_WEBAPP_URL = "";
-
 const TEMA_PRESET = {
   zamrud_emas: {
     nama: "Zamrud & Emas",
@@ -112,8 +108,21 @@ const defaultState = {
 };
 
 function getGsheetUrl() {
-  const saved = (localStorage.getItem(GSHEET_URL_KEY) || "").trim();
-  return saved || DEFAULT_GSHEET_WEBAPP_URL.trim();
+  // Prioritas 1: URL permanen dari assets/config.js
+  if (typeof GSHEET_WEBAPP_URL !== "undefined" && GSHEET_WEBAPP_URL.trim()) {
+    return GSHEET_WEBAPP_URL.trim();
+  }
+  // Prioritas 2: Parameter ?api=URL di link (jika dibagikan via link khusus)
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const paramApi = (params.get("api") || "").trim();
+    if (paramApi && paramApi.startsWith("https://script.google.com/")) {
+      localStorage.setItem(GSHEET_URL_KEY, paramApi);
+      return paramApi;
+    }
+  } catch (_) {}
+  // Prioritas 3: Tersimpan di localStorage perangkat
+  return (localStorage.getItem(GSHEET_URL_KEY) || "").trim();
 }
 
 function setGsheetUrl(url) {
@@ -164,12 +173,16 @@ function updateSyncBadge(status, text) {
 async function fetchStateFromGsheet() {
   const url = getGsheetUrl();
   if (!url) {
-    updateSyncBadge("offline", "Mode Lokal (Belum Terhubung Sheets)");
+    updateSyncBadge("offline", "Mode Lokal (URL Sheets Kosong)");
     return null;
   }
   try {
     updateSyncBadge("syncing", "Memuat dari Sheets...");
-    const res = await fetch(url, { method: "GET", cache: "no-store" });
+    const sep = url.includes("?") ? "&" : "?";
+    const res = await fetch(url + sep + "_t=" + Date.now(), {
+      method: "GET",
+      cache: "no-store"
+    });
     const data = await res.json();
     if (data && data.ok) {
       const current = loadState();
@@ -204,7 +217,6 @@ async function pushStateToGsheet(state) {
   }
   try {
     updateSyncBadge("syncing", "Menyimpan ke Sheets...");
-    // Menggunakan text/plain agar terhindar dari CORS preflight OPTIONS pada Google Apps Script
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -229,7 +241,6 @@ async function pushStateToGsheet(state) {
 function saveState(state) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    // Sinkronisasi otomatis ke Google Spreadsheet di latar belakang
     pushStateToGsheet(state);
     return true;
   } catch (e) {
@@ -363,10 +374,6 @@ function formatTanggalWaktu(isoStr) {
   });
 }
 
-/**
- * Mengompres gambar otomatis agar muat di dalam sel Google Sheets (< 45.000 karakter)
- * sekaligus hemat kuota penyimpanan.
- */
 function compressImageFile(file, maxWidth = 720, quality = 0.68) {
   return new Promise((resolve) => {
     const reader = new FileReader();

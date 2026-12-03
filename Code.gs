@@ -3,8 +3,6 @@
  * Menyimpan seluruh data (Tema, Profil, Berita, Agenda, Galeri, Keuangan, Logs) ke Google Spreadsheet.
  */
 
-const SHEET_NAMES = ["Config", "Berita", "Agenda", "Galeri", "Keuangan", "Logs"];
-
 function setupSheets() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   
@@ -76,42 +74,35 @@ function doPost(e) {
     if (action === "sync_all" && body.state) {
       const st = body.state;
 
-      // 1. Simpan Config (tema & profil)
-      const configSheet = ss.getSheetByName("Config");
-      writeRows(configSheet, ["key", "value_json"], [
+      writeRows(ss.getSheetByName("Config"), ["key", "value_json"], [
         { key: "tema", value_json: JSON.stringify(st.tema || {}) },
         { key: "profil", value_json: JSON.stringify(st.profil || {}) }
       ]);
 
-      // 2. Simpan Berita
       writeRows(
         ss.getSheetByName("Berita"),
         ["id", "judul", "ringkasan", "isi", "gambar", "status", "tanggal"],
         st.berita || []
       );
 
-      // 3. Simpan Agenda
       writeRows(
         ss.getSheetByName("Agenda"),
         ["id", "nama_kegiatan", "deskripsi", "tanggal", "lokasi", "info_terbaru", "status"],
         (st.agenda || []).map(a => ({ ...a, info_terbaru: a.info_terbaru ? "TRUE" : "FALSE" }))
       );
 
-      // 4. Simpan Galeri
       writeRows(
         ss.getSheetByName("Galeri"),
         ["id", "judul", "keterangan", "gambar", "status", "tanggal"],
         st.galeri || []
       );
 
-      // 5. Simpan Keuangan
       writeRows(
         ss.getSheetByName("Keuangan"),
         ["id", "jenis", "tanggal", "kategori", "nominal", "uraian", "lampiran_url", "lampiran_nama", "lampiran_tipe", "status"],
         st.keuangan || []
       );
 
-      // 6. Simpan Logs
       writeRows(
         ss.getSheetByName("Logs"),
         ["id", "aksi", "modul", "detail", "waktu", "pengguna"],
@@ -157,7 +148,6 @@ function writeRows(sheet, headers, items) {
   const rows = items.map(item => headers.map(h => {
     const val = item[h];
     if (val === undefined || val === null) return "";
-    // Catatan batas sel Google Sheets (50.000 karakter)
     const str = String(val);
     return str.length > 49500 ? "" : str;
   }));

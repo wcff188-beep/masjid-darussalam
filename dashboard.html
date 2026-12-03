@@ -376,6 +376,7 @@
     </div>
   </div>
 
+  <script src="assets/config.js"></script>
   <script src="assets/js/app.js"></script>
   <script>
     if (localStorage.getItem(SESSION_KEY) !== "1") {
@@ -1086,16 +1087,22 @@
     
     document.getElementById("btnBukaDatabase").addEventListener("click", () => {
       const currentUrl = getGsheetUrl();
+      const isHardcoded = typeof GSHEET_WEBAPP_URL !== "undefined" && GSHEET_WEBAPP_URL.trim() !== "";
       document.getElementById("modalFormTitle").textContent = "Koneksi Database Google Spreadsheet";
       document.getElementById("modalFormBody").innerHTML = `
         <form id="fDatabase">
+          ${isHardcoded ? `<div style="background:#dff3e7;color:#0f5132;padding:0.65rem 0.8rem;border-radius:7px;font-size:0.82rem;margin-bottom:0.85rem;">
+            <strong>Terkunci Permanen di <code>assets/config.js</code>:</strong> Semua HP/laptop lain otomatis memakai URL ini tanpa perlu mengisi manual.
+          </div>` : `<div style="background:#fff3cd;color:#7a5200;padding:0.65rem 0.8rem;border-radius:7px;font-size:0.82rem;margin-bottom:0.85rem;">
+            Agar HP/laptop lain <strong>tidak perlu</strong> memasukkan URL manual, isi variabel <code>GSHEET_WEBAPP_URL</code> di dalam file <code>assets/config.js</code>.
+          </div>`}
           <div class="field">
             <label for="dbWebAppUrl">URL Web App Google Apps Script</label>
-            <input type="url" id="dbWebAppUrl" value="${escapeHTML(currentUrl)}" placeholder="https://script.google.com/macros/s/.../exec">
-            <small>Tempel URL deployment Web App dari Google Apps Script Anda. Kosongkan jika ingin memakai penyimpanan lokal browser saja.</small>
+            <input type="url" id="dbWebAppUrl" value="${escapeHTML(currentUrl)}" placeholder="https://script.google.com/macros/s/.../exec" ${isHardcoded ? "readonly" : ""}>
+            <small>${isHardcoded ? "Untuk mengganti URL permanen, edit file assets/config.js." : "Tempel URL deployment Web App dari Google Apps Script Anda."}</small>
           </div>
           <div class="aksi-group" style="margin-top:0.9rem;">
-            <button type="submit" class="btn btn-hijau">Simpan &amp; Muat Data</button>
+            <button type="submit" class="btn btn-hijau">${isHardcoded ? "Muat Ulang dari Sheets" : "Simpan &amp; Muat Data"}</button>
             <button type="button" class="btn btn-emas" id="btnPushManual">Kirim Data Lokal ke Sheets</button>
             <button type="button" class="btn btn-draft" onclick="tutupModal()">Tutup</button>
           </div>
