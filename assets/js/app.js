@@ -4,7 +4,7 @@ const GSHEET_URL_KEY = "masjid_darussalam_gsheet_api_url";
 
 // Anda juga bisa menempelkan URL Web App Google Apps Script secara permanen di bawah ini
 // agar langsung terhubung di semua perangkat tanpa perlu input manual di dashboard:
-const DEFAULT_GSHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbx_lR34l8erKVrmhTdUJufCKLfj2jA3kUnyOM1FJ9Uw4WpXeY8sYxiI02tT2H9qDrBE/exec";
+const DEFAULT_GSHEET_WEBAPP_URL = "";
 
 const TEMA_PRESET = {
   zamrud_emas: {
