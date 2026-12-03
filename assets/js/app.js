@@ -1,6 +1,7 @@
 const STORAGE_KEY = "masjid_darussalam_al_amin_v10";
 const SESSION_KEY = "masjid_darussalam_admin_logged_in";
-const GSHEET_URL_KEY = "masjid_darussalam_gsheet_api_url";
+const SB_URL_KEY = "masjid_darussalam_sb_url";
+const SB_ANON_KEY = "masjid_darussalam_sb_anon";
 
 const TEMA_PRESET = {
   zamrud_emas: {
@@ -95,8 +96,8 @@ const defaultState = {
     alamat: "Jl. Darussalam Al-Amin, Lingkungan Masjid Darussalam Al-Amin",
     telepon: "+62 812-0000-0000",
     email: "sekretariat@masjiddarussalam-alamin.or.id",
-    maps_embed_url: "https://maps.google.com/maps?q=Masjid%20Darussalam%20Al-Amin&t=&z=16&ie=UTF8&iwloc=&output=embed",
-    maps_link_url: "https://www.google.com/maps/search/?api=1&query=Masjid+Darussalam+Al-Amin",
+    maps_embed_url: "",
+    maps_link_url: "",
     catatan_footer: "Portal informasi dan pengelolaan administrasi DKM Masjid Darussalam Al-Amin.",
     hak_cipta_footer: "© 2026 DKM Masjid Darussalam Al-Amin."
   },
@@ -107,31 +108,35 @@ const defaultState = {
   logs: []
 };
 
-function getGsheetUrl() {
-  // Prioritas 1: URL permanen dari assets/config.js
-  if (typeof GSHEET_WEBAPP_URL !== "undefined" && GSHEET_WEBAPP_URL.trim()) {
-    return GSHEET_WEBAPP_URL.trim();
+function getSupabaseCreds() {
+  const cfgUrl = (typeof SUPABASE_URL !== "undefined" ? SUPABASE_URL : "").trim().replace(/\/+$/, "");
+  const cfgKey = (typeof SUPABASE_ANON_KEY !== "undefined" ? SUPABASE_ANON_KEY : "").trim();
+  if (cfgUrl && cfgKey) {
+    return { url: cfgUrl, key: cfgKey, hardcoded: true };
   }
-  // Prioritas 2: Parameter ?api=URL di link (jika dibagikan via link khusus)
-  try {
-    const params = new URLSearchParams(window.location.search);
-    const paramApi = (params.get("api") || "").trim();
-    if (paramApi && paramApi.startsWith("https://script.google.com/")) {
-      localStorage.setItem(GSHEET_URL_KEY, paramApi);
-      return paramApi;
-    }
-  } catch (_) {}
-  // Prioritas 3: Tersimpan di localStorage perangkat
-  return (localStorage.getItem(GSHEET_URL_KEY) || "").trim();
+  const lsUrl = (localStorage.getItem(SB_URL_KEY) || "").trim().replace(/\/+$/, "");
+  const lsKey = (localStorage.getItem(SB_ANON_KEY) || "").trim();
+  return { url: lsUrl, key: lsKey, hardcoded: false };
 }
 
-function setGsheetUrl(url) {
-  const clean = (url || "").trim();
-  if (clean) {
-    localStorage.setItem(GSHEET_URL_KEY, clean);
+function setSupabaseCreds(url, key) {
+  const cleanUrl = (url || "").trim().replace(/\/+$/, "");
+  const cleanKey = (key || "").trim();
+  if (cleanUrl && cleanKey) {
+    localStorage.setItem(SB_URL_KEY, cleanUrl);
+    localStorage.setItem(SB_ANON_KEY, cleanKey);
   } else {
-    localStorage.removeItem(GSHEET_URL_KEY);
+    localStorage.removeItem(SB_URL_KEY);
+    localStorage.removeItem(SB_ANON_KEY);
   }
+}
+
+function sbHeaders(creds, extra = {}) {
+  return {
+    "apikey": creds.key,
+    "Authorization": "Bearer " + creds.key,
+    ...extra
+  };
 }
 
 function normalizeState(parsed) {
@@ -162,92 +167,270 @@ function loadState() {
 function updateSyncBadge(status, text) {
   const dot = document.getElementById("syncDot");
   const label = document.getElementById("syncLabel");
-  if (dot) {
-    dot.className = "sync-dot " + status;
-  }
-  if (label) {
-    label.textContent = text;
-  }
+  if (dot) dot.className = "sync-dot " + status;
+  if (label) label.textContent = text;
 }
 
-async function fetchStateFromGsheet() {
-  const url = getGsheetUrl();
-  if (!url) {
-    updateSyncBadge("offline", "Mode Lokal (URL Sheets Kosong)");
+// =========================================================================
+// OPERASI DATABASE POSTGRESQL VIA REST API SUPABASE
+// =========================================================================
+
+async function fetchAllFromSupabase() {
+  const creds = getSupabaseCreds();
+  if (!creds.url || !creds.key) {
+    updateSyncBadge("offline", "Mode Lokal (Supabase Belum Diisi)");
     return null;
   }
   try {
-    updateSyncBadge("syncing", "Memuat dari Sheets...");
-    const sep = url.includes("?") ? "&" : "?";
-    const res = await fetch(url + sep + "_t=" + Date.now(), {
-      method: "GET",
-      cache: "no-store"
+    updateSyncBadge("syncing", "Memuat PostgreSQL...");
+    const headers = sbHeaders(creds);
+
+    const [resCfg, resBerita, resAgenda, resGaleri, resKeu, resLogs] = await Promise.all([
+      fetch(`${creds.url}/rest/v1/pengaturan_masjid?id=eq.1&select=*`, { headers, cache: "no-store" }),
+      fetch(`${creds.url}/rest/v1/berita?select=*&order=tanggal.desc`, { headers, cache: "no-store" }),
+      fetch(`${creds.url}/rest/v1/agenda?select=*&order=tanggal.asc`, { headers, cache: "no-store" }),
+      fetch(`${creds.url}/rest/v1/galeri?select=*&order=tanggal.desc`, { headers, cache: "no-store" }),
+      fetch(`${creds.url}/rest/v1/keuangan?select=*&order=tanggal.desc`, { headers, cache: "no-store" }),
+      fetch(`${creds.url}/rest/v1/logs?select=*&order=created_at.desc&limit=25`, { headers, cache: "no-store" })
+    ]);
+
+    if (!resCfg.ok || !resBerita.ok || !resAgenda.ok || !resGaleri.ok || !resKeu.ok) {
+      throw new Error("Gagal membaca tabel PostgreSQL. Pastikan schema.sql sudah dijalankan.");
+    }
+
+    const [cfgRows, berita, agenda, galeri, keuangan, logs] = await Promise.all([
+      resCfg.json(),
+      resBerita.json(),
+      resAgenda.json(),
+      resGaleri.json(),
+      resKeu.json(),
+      resLogs.ok ? resLogs.json() : Promise.resolve([])
+    ]);
+
+    const current = loadState();
+    const rowCfg = Array.isArray(cfgRows) && cfgRows.length > 0 ? cfgRows[0] : null;
+
+    const merged = normalizeState({
+      tema: rowCfg && rowCfg.tema && Object.keys(rowCfg.tema).length ? { ...defaultState.tema, ...rowCfg.tema } : current.tema,
+      profil: rowCfg && rowCfg.profil && Object.keys(rowCfg.profil).length ? { ...defaultState.profil, ...rowCfg.profil } : current.profil,
+      berita: berita || [],
+      agenda: agenda || [],
+      galeri: galeri || [],
+      keuangan: (keuangan || []).map((k) => ({ ...k, nominal: Number(k.nominal || 0) })),
+      logs: logs || []
     });
-    const data = await res.json();
-    if (data && data.ok) {
-      const current = loadState();
-      const merged = normalizeState({
-        tema: data.tema || current.tema,
-        profil: data.profil || current.profil,
-        berita: data.berita || [],
-        agenda: data.agenda || [],
-        galeri: data.galeri || [],
-        keuangan: data.keuangan || [],
-        logs: data.logs || []
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+    updateSyncBadge("online", "PostgreSQL Terhubung");
+    return merged;
+  } catch (err) {
+    console.error("Supabase fetch error:", err);
+    updateSyncBadge("offline", "Koneksi Database Gagal");
+    return null;
+  }
+}
+
+async function sbUpsertSettings(tema, profil) {
+  const creds = getSupabaseCreds();
+  if (!creds.url || !creds.key) return true;
+  updateSyncBadge("syncing", "Menyimpan ke PostgreSQL...");
+  const res = await fetch(`${creds.url}/rest/v1/pengaturan_masjid?on_conflict=id`, {
+    method: "POST",
+    headers: sbHeaders(creds, {
+      "Content-Type": "application/json",
+      "Prefer": "resolution=merge-duplicates,return=minimal"
+    }),
+    body: JSON.stringify([{
+      id: 1,
+      tema,
+      profil,
+      updated_at: new Date().toISOString()
+    }])
+  });
+  if (!res.ok) {
+    updateSyncBadge("offline", "Gagal Simpan Pengaturan");
+    throw new Error(await res.text());
+  }
+  updateSyncBadge("online", "Tersimpan di PostgreSQL");
+  return true;
+}
+
+async function sbUpsertRow(table, rowObj) {
+  const creds = getSupabaseCreds();
+  if (!creds.url || !creds.key) return true;
+  updateSyncBadge("syncing", "Menyimpan ke PostgreSQL...");
+  const res = await fetch(`${creds.url}/rest/v1/${table}?on_conflict=id`, {
+    method: "POST",
+    headers: sbHeaders(creds, {
+      "Content-Type": "application/json",
+      "Prefer": "resolution=merge-duplicates,return=minimal"
+    }),
+    body: JSON.stringify([rowObj])
+  });
+  if (!res.ok) {
+    updateSyncBadge("offline", "Gagal Simpan Data");
+    throw new Error(await res.text());
+  }
+  updateSyncBadge("online", "Tersimpan di PostgreSQL");
+  return true;
+}
+
+async function sbDeleteRow(table, id) {
+  const creds = getSupabaseCreds();
+  if (!creds.url || !creds.key) return true;
+  updateSyncBadge("syncing", "Menghapus dari PostgreSQL...");
+  const res = await fetch(`${creds.url}/rest/v1/${table}?id=eq.${encodeURIComponent(id)}`, {
+    method: "DELETE",
+    headers: sbHeaders(creds, { "Prefer": "return=minimal" })
+  });
+  if (!res.ok) {
+    updateSyncBadge("offline", "Gagal Hapus Data");
+    throw new Error(await res.text());
+  }
+  updateSyncBadge("online", "Tersimpan di PostgreSQL");
+  return true;
+}
+
+async function pushFullLocalToSupabase(state) {
+  const creds = getSupabaseCreds();
+  if (!creds.url || !creds.key) return false;
+  try {
+    updateSyncBadge("syncing", "Migrasi ke PostgreSQL...");
+    await sbUpsertSettings(state.tema, state.profil);
+    for (const b of state.berita) await sbUpsertRow("berita", b);
+    for (const a of state.agenda) await sbUpsertRow("agenda", a);
+    for (const g of state.galeri) await sbUpsertRow("galeri", g);
+    for (const k of state.keuangan) await sbUpsertRow("keuangan", k);
+    for (const l of state.logs.slice(0, 15)) {
+      await sbUpsertRow("logs", {
+        id: String(l.id),
+        aksi: l.aksi,
+        modul: l.modul,
+        detail: l.detail,
+        waktu: l.waktu,
+        pengguna: l.pengguna || "admin"
       });
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
-      updateSyncBadge("online", "Terhubung Google Sheets");
-      return merged;
-    } else {
-      updateSyncBadge("offline", "Gagal baca Sheets");
-      return null;
     }
+    updateSyncBadge("online", "PostgreSQL Terhubung");
+    return true;
   } catch (err) {
-    console.error("Gagal memuat dari Google Sheets:", err);
-    updateSyncBadge("offline", "Koneksi Sheets Terputus");
-    return null;
-  }
-}
-
-async function pushStateToGsheet(state) {
-  const url = getGsheetUrl();
-  if (!url) {
-    updateSyncBadge("offline", "Mode Lokal");
-    return false;
-  }
-  try {
-    updateSyncBadge("syncing", "Menyimpan ke Sheets...");
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "sync_all", state })
-    });
-    const data = await res.json();
-    if (data && data.ok) {
-      updateSyncBadge("online", "Tersimpan ke Google Sheets");
-      return true;
-    } else {
-      updateSyncBadge("offline", "Gagal simpan ke Sheets");
-      console.error("Respon error Sheets:", data);
-      return false;
-    }
-  } catch (err) {
-    console.error("Gagal kirim ke Google Sheets:", err);
-    updateSyncBadge("offline", "Gagal kirim ke Sheets");
+    console.error("Migrasi gagal:", err);
+    updateSyncBadge("offline", "Migrasi Gagal");
     return false;
   }
 }
 
-function saveState(state) {
+function saveLocalCache(state) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    pushStateToGsheet(state);
-    return true;
-  } catch (e) {
-    alert("Penyimpanan lokal browser penuh karena ukuran berkas melebihi batas. Kurangi ukuran gambar atau PDF yang diunggah.");
-    return false;
-  }
+  } catch (_) {}
 }
+
+// =========================================================================
+// UPLOAD MEDIA HD KE SUPABASE STORAGE BUCKET ('masjid-media')
+// =========================================================================
+
+function optimizeImageBlob(file, maxWidth = 1440, quality = 0.85) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width;
+        let h = img.height;
+        if (w > maxWidth) {
+          h = Math.round((h * maxWidth) / w);
+          w = maxWidth;
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        canvas.toBlob((blob) => {
+          resolve({
+            blob: blob || file,
+            dataUrl: canvas.toDataURL("image/jpeg", quality)
+          });
+        }, "image/jpeg", quality);
+      };
+      img.onerror = () => resolve({ blob: file, dataUrl: ev.target.result || "" });
+      img.src = ev.target.result;
+    };
+    reader.onerror = () => resolve(null);
+    reader.readAsDataURL(file);
+  });
+}
+
+async function uploadMediaFile(fileInput, folder = "umum") {
+  const file = fileInput && fileInput.files && fileInput.files[0];
+  if (!file) return null;
+
+  const creds = getSupabaseCreds();
+  const isImage = file.type && file.type.startsWith("image/");
+
+  let uploadBlob = file;
+  let fallbackDataUrl = "";
+  let finalMime = file.type || "application/octet-stream";
+  let ext = (file.name.split(".").pop() || "bin").toLowerCase();
+
+  if (isImage) {
+    const opt = await optimizeImageBlob(file, 1440, 0.85);
+    if (opt) {
+      uploadBlob = opt.blob;
+      fallbackDataUrl = opt.dataUrl;
+      finalMime = "image/jpeg";
+      ext = "jpg";
+    }
+  } else {
+    fallbackDataUrl = await new Promise((res) => {
+      const r = new FileReader();
+      r.onload = () => res(r.result || "");
+      r.onerror = () => res("");
+      r.readAsDataURL(file);
+    });
+  }
+
+  // Jika Supabase sudah terhubung, unggah ke Cloud Storage Bucket 'masjid-media'
+  if (creds.url && creds.key) {
+    try {
+      updateSyncBadge("syncing", "Mengunggah file ke Cloud...");
+      const safeName = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const uploadRes = await fetch(`${creds.url}/storage/v1/object/masjid-media/${safeName}`, {
+        method: "POST",
+        headers: sbHeaders(creds, {
+          "Content-Type": finalMime,
+          "x-upsert": "true"
+        }),
+        body: uploadBlob
+      });
+
+      if (uploadRes.ok) {
+        const publicUrl = `${creds.url}/storage/v1/object/public/masjid-media/${safeName}`;
+        updateSyncBadge("online", "PostgreSQL Terhubung");
+        return {
+          name: file.name,
+          type: finalMime,
+          dataUrl: publicUrl
+        };
+      } else {
+        console.warn("Upload storage bucket gagal, fallback ke base64:", await uploadRes.text());
+      }
+    } catch (err) {
+      console.warn("Error upload storage bucket:", err);
+    }
+  }
+
+  return {
+    name: file.name,
+    type: finalMime,
+    dataUrl: fallbackDataUrl
+  };
+}
+
+// =========================================================================
+// TEMA, BANNER, BACKGROUND & GOOGLE MAPS
+// =========================================================================
 
 function applyTheme(temaObj) {
   const t = { ...defaultState.tema, ...(temaObj || {}) };
@@ -306,18 +489,44 @@ function applyBackgroundPhoto(bgUrl) {
   }
 }
 
+function extractCoordsOrQuery(rawStr, fallbackAlamat) {
+  const s = (rawStr || "").trim();
+  if (!s) return encodeURIComponent(fallbackAlamat || "Masjid Darussalam Al-Amin");
+
+  const atMatch = s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+  if (atMatch) return `${atMatch[1]},${atMatch[2]}`;
+
+  const qMatch = s.match(/[?&](?:q|query)=([^&]+)/i);
+  if (qMatch && qMatch[1]) return qMatch[1];
+
+  const coordOnly = s.match(/^(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)$/);
+  if (coordOnly) return `${coordOnly[1]},${coordOnly[2]}`;
+
+  if (!s.startsWith("http://") && !s.startsWith("https://")) {
+    return encodeURIComponent(s);
+  }
+  return encodeURIComponent(fallbackAlamat || "Masjid Darussalam Al-Amin");
+}
+
 function resolveMapsEmbedUrl(profil) {
   const raw = (profil.maps_embed_url || "").trim();
+  const alamat = (profil.alamat || "Masjid Darussalam Al-Amin").trim();
+
   if (raw) {
-    const match = raw.match(/src=["']([^"']+)["']/i);
-    if (match && match[1]) return match[1];
-    if (raw.startsWith("http://") || raw.startsWith("https://")) {
-      if (raw.includes("output=embed") || raw.includes("/maps/embed")) return raw;
-      return "https://maps.google.com/maps?q=" + encodeURIComponent(profil.alamat || "Masjid Darussalam Al-Amin") + "&t=&z=16&ie=UTF8&iwloc=&output=embed";
-    }
+    const iframeMatch = raw.match(/src=["']([^"']+)["']/i);
+    if (iframeMatch && iframeMatch[1]) return iframeMatch[1];
+    if (raw.includes("/maps/embed") || raw.includes("output=embed")) return raw;
+    const q = extractCoordsOrQuery(raw, alamat);
+    return `https://maps.google.com/maps?q=${q}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
   }
-  const query = encodeURIComponent(profil.alamat || "Masjid Darussalam Al-Amin");
-  return `https://maps.google.com/maps?q=${query}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
+
+  const linkRaw = (profil.maps_link_url || "").trim();
+  if (linkRaw) {
+    const qFromLink = extractCoordsOrQuery(linkRaw, alamat);
+    return `https://maps.google.com/maps?q=${qFromLink}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
+  }
+
+  return `https://maps.google.com/maps?q=${encodeURIComponent(alamat)}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
 }
 
 function resolveMapsLinkUrl(profil) {
@@ -327,9 +536,9 @@ function resolveMapsLinkUrl(profil) {
   return `https://www.google.com/maps/search/?api=1&query=${query}`;
 }
 
-function addLog(state, aksi, modul, detail) {
-  state.logs.unshift({
-    id: Date.now() + Math.random(),
+async function recordLog(state, aksi, modul, detail) {
+  const entry = {
+    id: String(Date.now()) + "-" + Math.random().toString(36).slice(2, 6),
     aksi,
     modul,
     detail,
@@ -341,8 +550,13 @@ function addLog(state, aksi, modul, detail) {
       minute: "2-digit"
     }),
     pengguna: "admin"
-  });
-  state.logs = state.logs.slice(0, 20);
+  };
+  state.logs.unshift(entry);
+  state.logs = state.logs.slice(0, 25);
+  saveLocalCache(state);
+  try {
+    await sbUpsertRow("logs", entry);
+  } catch (_) {}
 }
 
 function formatRupiah(angka) {
@@ -371,68 +585,6 @@ function formatTanggalWaktu(isoStr) {
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit"
-  });
-}
-
-function compressImageFile(file, maxWidth = 720, quality = 0.68) {
-  return new Promise((resolve) => {
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const img = new Image();
-      img.onload = () => {
-        let w = img.width;
-        let h = img.height;
-        if (w > maxWidth) {
-          h = Math.round((h * maxWidth) / w);
-          w = maxWidth;
-        }
-        const canvas = document.createElement("canvas");
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, w, h);
-        const compressedUrl = canvas.toDataURL("image/jpeg", quality);
-        resolve({
-          name: file.name,
-          type: "image/jpeg",
-          dataUrl: compressedUrl
-        });
-      };
-      img.onerror = () => {
-        resolve({ name: file.name, type: file.type || "", dataUrl: ev.target.result || "" });
-      };
-      img.src = ev.target.result;
-    };
-    reader.onerror = () => resolve(null);
-    reader.readAsDataURL(file);
-  });
-}
-
-function readFileAsData(fileInput) {
-  return new Promise((resolve) => {
-    const file = fileInput && fileInput.files && fileInput.files[0];
-    if (!file) {
-      resolve(null);
-      return;
-    }
-    if (file.type && file.type.startsWith("image/")) {
-      compressImageFile(file).then(resolve);
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      const dataUrl = reader.result || "";
-      if (dataUrl.length > 48000) {
-        alert("Ukuran file PDF terlalu besar untuk disimpan langsung ke sel Google Spreadsheet (maksimal ~35 KB). Gunakan PDF yang lebih ringkas atau unggah foto bukti yang sudah dikompres.");
-      }
-      resolve({
-        name: file.name,
-        type: file.type || "",
-        dataUrl
-      });
-    };
-    reader.onerror = () => resolve(null);
-    reader.readAsDataURL(file);
   });
 }
 

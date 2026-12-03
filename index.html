@@ -537,7 +537,7 @@
 
     renderPublik();
     // Ambil data terbaru dari Google Spreadsheet jika sudah terhubung
-    fetchStateFromGsheet().then((remoteState) => {
+    fetchAllFromSupabase().then((remoteState) => {
       if (remoteState) renderPublik();
     });
   </script>

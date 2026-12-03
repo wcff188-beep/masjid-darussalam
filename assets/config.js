@@ -1,7 +1,7 @@
 // =========================================================================
-// KONFIGURASI KONEKSI GOOGLE SPREADSHEET (OTOMATIS UNTUK SEMUA PERANGKAT)
+// KONFIGURASI DATABASE SUPABASE (POSTGRESQL + CLOUD STORAGE)
 // =========================================================================
-// URL Web App Google Apps Script sudah tertanam permanen.
-// Semua pengunjung & pengurus di HP/laptop lain akan langsung terhubung otomatis!
+// Terisi otomatis dan siap digunakan di semua perangkat (HP, Tablet, Laptop).
 
-const GSHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbx_lR34l8erKVrmhTdUJufCKLfj2jA3kUnyOM1FJ9Uw4WpXeY8sYxiI02tT2H9qDrBE/exec";
+const SUPABASE_URL = "https://yrkyaewzatwayffkrtzy.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_lc0g7zNKYjvmyNSfiUssAg_drvEawDW";

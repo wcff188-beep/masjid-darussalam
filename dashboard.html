@@ -481,19 +481,23 @@
       updateBannerPreviewFromInputs();
     }
 
-    function resetTemaDefault() {
+    async function resetTemaDefault() {
       const st = loadState();
       st.tema = { ...defaultState.tema };
-      addLog(st, "Reset", "Tema & Banner", "Kembali ke bawaan");
-      if (saveState(st)) {
+      saveLocalCache(st);
+      try {
+        await sbUpsertSettings(st.tema, st.profil);
+        await recordLog(st, "Reset", "Tema & Banner", "Kembali ke bawaan");
         applyTheme(st.tema);
         renderEditorTema();
+      } catch (err) {
+        alert("Gagal menyimpan ke database: " + err.message);
       }
     }
 
     bindBannerColorListeners();
 
-    document.getElementById("formTema").addEventListener("submit", (e) => {
+    document.getElementById("formTema").addEventListener("submit", async (e) => {
       e.preventDefault();
       const st = loadState();
       st.tema = {
@@ -512,11 +516,15 @@
         radius: document.getElementById("tRadius").value,
         font_scale: document.getElementById("tFontScale").value
       };
-      addLog(st, "Simpan", "Tema & Banner", TEMA_PRESET[selectedPresetKey]?.nama || "Kustom");
-      if (saveState(st)) {
+      saveLocalCache(st);
+      try {
+        await sbUpsertSettings(st.tema, st.profil);
+        await recordLog(st, "Simpan", "Tema & Banner", TEMA_PRESET[selectedPresetKey]?.nama || "Kustom");
         applyTheme(st.tema);
         updateBannerPreviewFromInputs();
-        alert("Tema disimpan.");
+        alert("Tema berhasil disimpan ke PostgreSQL.");
+      } catch (err) {
+        alert("Gagal menyimpan tema: " + err.message);
       }
     });
 
@@ -595,7 +603,7 @@
     function renderLampiranAdmin(k) {
       if (!k.lampiran_url) return `<span class="meta">-</span>`;
       if (isPdfLampiran(k)) {
-        return `<a href="${k.lampiran_url}" download="${escapeHTML(k.lampiran_nama || "dokumen-keuangan.pdf")}" class="btn btn-draft btn-sm">${escapeHTML(k.lampiran_nama || "PDF")}</a>`;
+        return `<a href="${k.lampiran_url}" target="_blank" rel="noopener" class="btn btn-draft btn-sm">${escapeHTML(k.lampiran_nama || "PDF")}</a>`;
       }
       return `<img src="${k.lampiran_url}" alt="${escapeHTML(k.lampiran_nama || "Bukti")}" class="lampiran-thumb">`;
     }
@@ -694,24 +702,36 @@
         : `<tr><td colspan="8">Belum ada transaksi keuangan.</td></tr>`;
     }
 
-    function toggleStatus(koleksi, id) {
+    async function toggleStatus(koleksi, id) {
       const state = loadState();
       const item = state[koleksi].find((x) => String(x.id) === String(id));
       if (!item) return;
       item.status = item.status === "draft" ? "published" : "draft";
-      addLog(state, `Status (${item.status})`, koleksi.toUpperCase(), item.judul || item.nama_kegiatan || item.uraian);
-      if (saveState(state)) renderDashboard();
+      saveLocalCache(state);
+      try {
+        await sbUpsertRow(koleksi, item);
+        await recordLog(state, `Status (${item.status})`, koleksi.toUpperCase(), item.judul || item.nama_kegiatan || item.uraian);
+        renderDashboard();
+      } catch (err) {
+        alert("Gagal memperbarui status: " + err.message);
+      }
     }
 
-    function hapusItem(koleksi, id) {
-      if (!confirm("Hapus data ini?")) return;
+    async function hapusItem(koleksi, id) {
+      if (!confirm("Hapus data ini secara permanen dari database?")) return;
       const state = loadState();
       const idx = state[koleksi].findIndex((x) => String(x.id) === String(id));
       if (idx === -1) return;
       const nama = state[koleksi][idx].judul || state[koleksi][idx].nama_kegiatan || state[koleksi][idx].uraian;
       state[koleksi].splice(idx, 1);
-      addLog(state, "Hapus", koleksi.toUpperCase(), nama);
-      if (saveState(state)) renderDashboard();
+      saveLocalCache(state);
+      try {
+        await sbDeleteRow(koleksi, id);
+        await recordLog(state, "Hapus", koleksi.toUpperCase(), nama);
+        renderDashboard();
+      } catch (err) {
+        alert("Gagal menghapus data: " + err.message);
+      }
     }
 
     document.getElementById("btnBukaProfil").addEventListener("click", () => {
@@ -728,7 +748,7 @@
           <div class="field"><label>Deskripsi Banner</label><textarea id="pTagline">${escapeHTML(p.tagline)}</textarea></div>
 
           <div class="field">
-            <label>Foto Background Banner (opsional)</label>
+            <label>Foto Background Banner (HD Cloud Storage)</label>
             <input type="file" id="pHero" accept="image/*">
             ${p.foto_hero ? `
               <img src="${p.foto_hero}" class="preview-thumb" alt="Pratinjau Hero">
@@ -737,7 +757,7 @@
           </div>
 
           <div class="field">
-            <label>Foto Background Halaman (opsional)</label>
+            <label>Foto Background Halaman (HD Cloud Storage)</label>
             <input type="file" id="pBg" accept="image/*">
             ${p.foto_background ? `
               <img src="${p.foto_background}" class="preview-thumb" alt="Pratinjau Background">
@@ -757,7 +777,7 @@
           <div class="field"><label>Alamat</label><textarea id="pAlamat">${escapeHTML(p.alamat)}</textarea></div>
           <div class="field">
             <label>URL / Kode Embed Google Maps</label>
-            <input type="text" id="pMapsEmbed" value="${escapeHTML(p.maps_embed_url || "")}" placeholder="Tempel URL embed atau kode iframe Google Maps">
+            <input type="text" id="pMapsEmbed" value="${escapeHTML(p.maps_embed_url || "")}" placeholder="Tempel URL embed, link share maps, atau kode iframe">
             <small>Kosongkan untuk memakai alamat masjid otomatis.</small>
           </div>
           <div class="field">
@@ -772,7 +792,7 @@
           <div class="field"><label>Catatan Footer</label><textarea id="pFooterCatatan">${escapeHTML(p.catatan_footer)}</textarea></div>
           <div class="field"><label>Hak Cipta Footer</label><input type="text" id="pFooterHak" value="${escapeHTML(p.hak_cipta_footer)}"></div>
           <div class="aksi-group" style="margin-top:0.9rem;">
-            <button type="submit" class="btn btn-hijau">Simpan</button>
+            <button type="submit" class="btn btn-hijau" id="btnSimpanProfil">Simpan ke Database</button>
             <button type="button" class="btn btn-draft" onclick="tutupModal()">Batal</button>
           </div>
         </form>
@@ -790,33 +810,45 @@
 
       document.getElementById("fProfil").addEventListener("submit", async (e) => {
         e.preventDefault();
-        const st = loadState();
-        const bgFile = await readFileAsData(document.getElementById("pBg"));
-        const heroFile = await readFileAsData(document.getElementById("pHero"));
-        const logoFile = await readFileAsData(document.getElementById("pLogo"));
+        const btnSubmit = document.getElementById("btnSimpanProfil");
+        btnSubmit.disabled = true;
+        btnSubmit.textContent = "Mengunggah & Menyimpan...";
 
-        st.profil = {
-          kicker_hero: document.getElementById("pKicker").value.trim(),
-          nama_masjid: document.getElementById("pNama").value.trim(),
-          sub_nama_masjid: document.getElementById("pSubNama").value.trim(),
-          tagline: document.getElementById("pTagline").value.trim(),
-          sambutan: document.getElementById("pSambutan").value.trim(),
-          profil_singkat: document.getElementById("pProfil").value.trim(),
-          foto_background: bgFile ? bgFile.dataUrl : (hapusBgFlag ? "" : st.profil.foto_background),
-          foto_hero: heroFile ? heroFile.dataUrl : (hapusHeroFlag ? "" : st.profil.foto_hero),
-          logo: logoFile ? logoFile.dataUrl : st.profil.logo,
-          alamat: document.getElementById("pAlamat").value.trim(),
-          maps_embed_url: document.getElementById("pMapsEmbed").value.trim(),
-          maps_link_url: document.getElementById("pMapsLink").value.trim(),
-          telepon: document.getElementById("pTelp").value.trim(),
-          email: document.getElementById("pEmail").value.trim(),
-          catatan_footer: document.getElementById("pFooterCatatan").value.trim(),
-          hak_cipta_footer: document.getElementById("pFooterHak").value.trim()
-        };
-        addLog(st, "Simpan", "Profil, Maps & Foto", st.profil.nama_masjid);
-        if (saveState(st)) {
+        try {
+          const st = loadState();
+          const bgFile = await uploadMediaFile(document.getElementById("pBg"), "profil");
+          const heroFile = await uploadMediaFile(document.getElementById("pHero"), "profil");
+          const logoFile = await uploadMediaFile(document.getElementById("pLogo"), "profil");
+
+          st.profil = {
+            kicker_hero: document.getElementById("pKicker").value.trim(),
+            nama_masjid: document.getElementById("pNama").value.trim(),
+            sub_nama_masjid: document.getElementById("pSubNama").value.trim(),
+            tagline: document.getElementById("pTagline").value.trim(),
+            sambutan: document.getElementById("pSambutan").value.trim(),
+            profil_singkat: document.getElementById("pProfil").value.trim(),
+            foto_background: bgFile ? bgFile.dataUrl : (hapusBgFlag ? "" : st.profil.foto_background),
+            foto_hero: heroFile ? heroFile.dataUrl : (hapusHeroFlag ? "" : st.profil.foto_hero),
+            logo: logoFile ? logoFile.dataUrl : st.profil.logo,
+            alamat: document.getElementById("pAlamat").value.trim(),
+            maps_embed_url: document.getElementById("pMapsEmbed").value.trim(),
+            maps_link_url: document.getElementById("pMapsLink").value.trim(),
+            telepon: document.getElementById("pTelp").value.trim(),
+            email: document.getElementById("pEmail").value.trim(),
+            catatan_footer: document.getElementById("pFooterCatatan").value.trim(),
+            hak_cipta_footer: document.getElementById("pFooterHak").value.trim()
+          };
+          saveLocalCache(st);
+          await sbUpsertSettings(st.tema, st.profil);
+          await recordLog(st, "Simpan", "Profil, Maps & Foto", st.profil.nama_masjid);
           tutupModal();
           renderDashboard();
+          alert("Profil, alamat, peta & foto background berhasil tersimpan ke PostgreSQL!");
+        } catch (err) {
+          alert("Gagal menyimpan profil: " + err.message);
+        } finally {
+          btnSubmit.disabled = false;
+          btnSubmit.textContent = "Simpan ke Database";
         }
       });
     });
@@ -838,7 +870,7 @@
             </select>
           </div>
           <div class="aksi-group">
-            <button type="submit" class="btn btn-hijau">Simpan</button>
+            <button type="submit" class="btn btn-hijau" id="btnSaveBerita">Simpan</button>
             <button type="button" class="btn btn-draft" onclick="tutupModal()">Batal</button>
           </div>
         </form>
@@ -847,27 +879,36 @@
 
       document.getElementById("fBerita").addEventListener("submit", async (e) => {
         e.preventDefault();
-        const st = loadState();
-        const imgFile = await readFileAsData(document.getElementById("bGambar"));
-        const payload = {
-          id: item ? item.id : String(Date.now()),
-          judul: document.getElementById("bJudul").value.trim(),
-          ringkasan: document.getElementById("bRingkasan").value.trim(),
-          isi: document.getElementById("bIsi").value.trim(),
-          gambar: imgFile ? imgFile.dataUrl : (item ? item.gambar : ""),
-          status: document.getElementById("bStatus").value,
-          tanggal: item ? item.tanggal : new Date().toISOString()
-        };
-        if (item) {
-          const i = st.berita.findIndex((b) => String(b.id) === String(item.id));
-          st.berita[i] = payload;
-        } else {
-          st.berita.unshift(payload);
-        }
-        addLog(st, `${item ? "Edit" : "Tambah"} (${payload.status})`, "Warta", payload.judul);
-        if (saveState(st)) {
+        const btn = document.getElementById("btnSaveBerita");
+        btn.disabled = true;
+        btn.textContent = "Menyimpan...";
+        try {
+          const st = loadState();
+          const imgFile = await uploadMediaFile(document.getElementById("bGambar"), "berita");
+          const payload = {
+            id: item ? String(item.id) : String(Date.now()),
+            judul: document.getElementById("bJudul").value.trim(),
+            ringkasan: document.getElementById("bRingkasan").value.trim(),
+            isi: document.getElementById("bIsi").value.trim(),
+            gambar: imgFile ? imgFile.dataUrl : (item ? item.gambar : ""),
+            status: document.getElementById("bStatus").value,
+            tanggal: item ? item.tanggal : new Date().toISOString()
+          };
+          if (item) {
+            const i = st.berita.findIndex((b) => String(b.id) === String(item.id));
+            st.berita[i] = payload;
+          } else {
+            st.berita.unshift(payload);
+          }
+          saveLocalCache(st);
+          await sbUpsertRow("berita", payload);
+          await recordLog(st, `${item ? "Edit" : "Tambah"} (${payload.status})`, "Warta", payload.judul);
           tutupModal();
           renderDashboard();
+        } catch (err) {
+          alert("Gagal menyimpan warta: " + err.message);
+        } finally {
+          btn.disabled = false;
         }
       });
     }
@@ -899,35 +940,44 @@
             </div>
           </div>
           <div class="aksi-group">
-            <button type="submit" class="btn btn-hijau">Simpan</button>
+            <button type="submit" class="btn btn-hijau" id="btnSaveAgenda">Simpan</button>
             <button type="button" class="btn btn-draft" onclick="tutupModal()">Batal</button>
           </div>
         </form>
       `;
       document.getElementById("modalForm").classList.add("open");
 
-      document.getElementById("fAgenda").addEventListener("submit", (e) => {
+      document.getElementById("fAgenda").addEventListener("submit", async (e) => {
         e.preventDefault();
-        const st = loadState();
-        const payload = {
-          id: item ? item.id : String(Date.now()),
-          nama_kegiatan: document.getElementById("aNama").value.trim(),
-          deskripsi: document.getElementById("aDesk").value.trim(),
-          tanggal: document.getElementById("aTgl").value,
-          lokasi: document.getElementById("aLok").value.trim(),
-          info_terbaru: document.getElementById("aTerbaru").value === "1",
-          status: document.getElementById("aStatus").value
-        };
-        if (item) {
-          const i = st.agenda.findIndex((a) => String(a.id) === String(item.id));
-          st.agenda[i] = payload;
-        } else {
-          st.agenda.unshift(payload);
-        }
-        addLog(st, `${item ? "Edit" : "Tambah"} (${payload.status})`, "Agenda", payload.nama_kegiatan);
-        if (saveState(st)) {
+        const btn = document.getElementById("btnSaveAgenda");
+        btn.disabled = true;
+        btn.textContent = "Menyimpan...";
+        try {
+          const st = loadState();
+          const payload = {
+            id: item ? String(item.id) : String(Date.now()),
+            nama_kegiatan: document.getElementById("aNama").value.trim(),
+            deskripsi: document.getElementById("aDesk").value.trim(),
+            tanggal: document.getElementById("aTgl").value,
+            lokasi: document.getElementById("aLok").value.trim(),
+            info_terbaru: document.getElementById("aTerbaru").value === "1",
+            status: document.getElementById("aStatus").value
+          };
+          if (item) {
+            const i = st.agenda.findIndex((a) => String(a.id) === String(item.id));
+            st.agenda[i] = payload;
+          } else {
+            st.agenda.unshift(payload);
+          }
+          saveLocalCache(st);
+          await sbUpsertRow("agenda", payload);
+          await recordLog(st, `${item ? "Edit" : "Tambah"} (${payload.status})`, "Agenda", payload.nama_kegiatan);
           tutupModal();
           renderDashboard();
+        } catch (err) {
+          alert("Gagal menyimpan agenda: " + err.message);
+        } finally {
+          btn.disabled = false;
         }
       });
     }
@@ -948,7 +998,7 @@
             </select>
           </div>
           <div class="aksi-group">
-            <button type="submit" class="btn btn-hijau">Simpan</button>
+            <button type="submit" class="btn btn-hijau" id="btnSaveGaleri">Simpan</button>
             <button type="button" class="btn btn-draft" onclick="tutupModal()">Batal</button>
           </div>
         </form>
@@ -957,26 +1007,35 @@
 
       document.getElementById("fGaleri").addEventListener("submit", async (e) => {
         e.preventDefault();
-        const st = loadState();
-        const imgFile = await readFileAsData(document.getElementById("gFoto"));
-        const payload = {
-          id: item ? item.id : String(Date.now()),
-          judul: document.getElementById("gJudul").value.trim(),
-          keterangan: document.getElementById("gKet").value.trim(),
-          gambar: imgFile ? imgFile.dataUrl : (item ? item.gambar : ""),
-          status: document.getElementById("gStatus").value,
-          tanggal: item ? item.tanggal : new Date().toISOString()
-        };
-        if (item) {
-          const i = st.galeri.findIndex((g) => String(g.id) === String(item.id));
-          st.galeri[i] = payload;
-        } else {
-          st.galeri.unshift(payload);
-        }
-        addLog(st, `${item ? "Edit" : "Tambah"} (${payload.status})`, "Galeri", payload.judul);
-        if (saveState(st)) {
+        const btn = document.getElementById("btnSaveGaleri");
+        btn.disabled = true;
+        btn.textContent = "Mengunggah...";
+        try {
+          const st = loadState();
+          const imgFile = await uploadMediaFile(document.getElementById("gFoto"), "galeri");
+          const payload = {
+            id: item ? String(item.id) : String(Date.now()),
+            judul: document.getElementById("gJudul").value.trim(),
+            keterangan: document.getElementById("gKet").value.trim(),
+            gambar: imgFile ? imgFile.dataUrl : (item ? item.gambar : ""),
+            status: document.getElementById("gStatus").value,
+            tanggal: item ? item.tanggal : new Date().toISOString()
+          };
+          if (item) {
+            const i = st.galeri.findIndex((g) => String(g.id) === String(item.id));
+            st.galeri[i] = payload;
+          } else {
+            st.galeri.unshift(payload);
+          }
+          saveLocalCache(st);
+          await sbUpsertRow("galeri", payload);
+          await recordLog(st, `${item ? "Edit" : "Tambah"} (${payload.status})`, "Galeri", payload.judul);
           tutupModal();
           renderDashboard();
+        } catch (err) {
+          alert("Gagal menyimpan foto: " + err.message);
+        } finally {
+          btn.disabled = false;
         }
       });
     }
@@ -1004,9 +1063,9 @@
           <div class="field"><label>Uraian</label><input type="text" id="kUraian" placeholder="Keterangan transaksi" value="${escapeHTML(item ? item.uraian : "")}" required></div>
 
           <div class="field">
-            <label>Lampiran Bukti PDF atau Gambar (opsional)</label>
+            <label>Lampiran Bukti PDF atau Gambar (Cloud Storage)</label>
             <input type="file" id="kLampiran" accept="application/pdf,image/*">
-            <small>Mendukung file PDF atau gambar.</small>
+            <small>Mendukung file PDF maupun foto nota/kuitansi.</small>
             ${item && item.lampiran_url ? `
               <div style="margin-top:0.45rem;display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
                 <span class="meta" style="margin:0;">Lampiran: <strong>${escapeHTML(item.lampiran_nama || "File")}</strong></span>
@@ -1022,7 +1081,7 @@
             </select>
           </div>
           <div class="aksi-group">
-            <button type="submit" class="btn btn-hijau">Simpan</button>
+            <button type="submit" class="btn btn-hijau" id="btnSaveKas">Simpan</button>
             <button type="button" class="btn btn-draft" onclick="tutupModal()">Batal</button>
           </div>
         </form>
@@ -1040,70 +1099,80 @@
 
       document.getElementById("fKas").addEventListener("submit", async (e) => {
         e.preventDefault();
-        const st = loadState();
-        const fileData = await readFileAsData(document.getElementById("kLampiran"));
+        const btn = document.getElementById("btnSaveKas");
+        btn.disabled = true;
+        btn.textContent = "Menyimpan...";
+        try {
+          const st = loadState();
+          const fileData = await uploadMediaFile(document.getElementById("kLampiran"), "keuangan");
 
-        let lampiranUrl = item ? (item.lampiran_url || "") : "";
-        let lampiranNama = item ? (item.lampiran_nama || "") : "";
-        let lampiranTipe = item ? (item.lampiran_tipe || "") : "";
+          let lampiranUrl = item ? (item.lampiran_url || "") : "";
+          let lampiranNama = item ? (item.lampiran_nama || "") : "";
+          let lampiranTipe = item ? (item.lampiran_tipe || "") : "";
 
-        if (fileData && fileData.dataUrl) {
-          lampiranUrl = fileData.dataUrl;
-          lampiranNama = fileData.name;
-          lampiranTipe = fileData.type;
-        } else if (hapusLampiranFlag) {
-          lampiranUrl = "";
-          lampiranNama = "";
-          lampiranTipe = "";
-        }
+          if (fileData && fileData.dataUrl) {
+            lampiranUrl = fileData.dataUrl;
+            lampiranNama = fileData.name;
+            lampiranTipe = fileData.type;
+          } else if (hapusLampiranFlag) {
+            lampiranUrl = "";
+            lampiranNama = "";
+            lampiranTipe = "";
+          }
 
-        const payload = {
-          id: item ? item.id : String(Date.now()),
-          jenis: document.getElementById("kJenis").value,
-          tanggal: document.getElementById("kTgl").value,
-          kategori: document.getElementById("kKat").value.trim(),
-          nominal: Number(document.getElementById("kNom").value || 0),
-          uraian: document.getElementById("kUraian").value.trim(),
-          lampiran_url: lampiranUrl,
-          lampiran_nama: lampiranNama,
-          lampiran_tipe: lampiranTipe,
-          status: document.getElementById("kStatus").value
-        };
+          const payload = {
+            id: item ? String(item.id) : String(Date.now()),
+            jenis: document.getElementById("kJenis").value,
+            tanggal: document.getElementById("kTgl").value,
+            kategori: document.getElementById("kKat").value.trim(),
+            nominal: Number(document.getElementById("kNom").value || 0),
+            uraian: document.getElementById("kUraian").value.trim(),
+            lampiran_url: lampiranUrl,
+            lampiran_nama: lampiranNama,
+            lampiran_tipe: lampiranTipe,
+            status: document.getElementById("kStatus").value
+          };
 
-        if (item) {
-          const i = st.keuangan.findIndex((k) => String(k.id) === String(item.id));
-          st.keuangan[i] = payload;
-        } else {
-          st.keuangan.unshift(payload);
-        }
-        addLog(st, `${item ? "Edit" : "Tambah"} (${payload.status})`, "Keuangan", payload.uraian);
-        if (saveState(st)) {
+          if (item) {
+            const i = st.keuangan.findIndex((k) => String(k.id) === String(item.id));
+            st.keuangan[i] = payload;
+          } else {
+            st.keuangan.unshift(payload);
+          }
+          saveLocalCache(st);
+          await sbUpsertRow("keuangan", payload);
+          await recordLog(st, `${item ? "Edit" : "Tambah"} (${payload.status})`, "Keuangan", payload.uraian);
           tutupModal();
           renderDashboard();
+        } catch (err) {
+          alert("Gagal menyimpan transaksi: " + err.message);
+        } finally {
+          btn.disabled = false;
         }
       });
     }
 
-    
     document.getElementById("btnBukaDatabase").addEventListener("click", () => {
-      const currentUrl = getGsheetUrl();
-      const isHardcoded = typeof GSHEET_WEBAPP_URL !== "undefined" && GSHEET_WEBAPP_URL.trim() !== "";
-      document.getElementById("modalFormTitle").textContent = "Koneksi Database Google Spreadsheet";
+      const creds = getSupabaseCreds();
+      document.getElementById("modalFormTitle").textContent = "Koneksi Database PostgreSQL (Supabase)";
       document.getElementById("modalFormBody").innerHTML = `
         <form id="fDatabase">
-          ${isHardcoded ? `<div style="background:#dff3e7;color:#0f5132;padding:0.65rem 0.8rem;border-radius:7px;font-size:0.82rem;margin-bottom:0.85rem;">
-            <strong>Terkunci Permanen di <code>assets/config.js</code>:</strong> Semua HP/laptop lain otomatis memakai URL ini tanpa perlu mengisi manual.
+          ${creds.hardcoded ? `<div style="background:#dff3e7;color:#0f5132;padding:0.65rem 0.8rem;border-radius:7px;font-size:0.82rem;margin-bottom:0.85rem;">
+            <strong>Terkunci Permanen di <code>assets/config.js</code>:</strong> Semua perangkat terhubung ke PostgreSQL Supabase ini.
           </div>` : `<div style="background:#fff3cd;color:#7a5200;padding:0.65rem 0.8rem;border-radius:7px;font-size:0.82rem;margin-bottom:0.85rem;">
-            Agar HP/laptop lain <strong>tidak perlu</strong> memasukkan URL manual, isi variabel <code>GSHEET_WEBAPP_URL</code> di dalam file <code>assets/config.js</code>.
+            Isi <code>SUPABASE_URL</code> dan <code>SUPABASE_ANON_KEY</code> di file <code>assets/config.js</code> agar permanen untuk semua jamaah &amp; pengurus.
           </div>`}
           <div class="field">
-            <label for="dbWebAppUrl">URL Web App Google Apps Script</label>
-            <input type="url" id="dbWebAppUrl" value="${escapeHTML(currentUrl)}" placeholder="https://script.google.com/macros/s/.../exec" ${isHardcoded ? "readonly" : ""}>
-            <small>${isHardcoded ? "Untuk mengganti URL permanen, edit file assets/config.js." : "Tempel URL deployment Web App dari Google Apps Script Anda."}</small>
+            <label for="sbUrl">Supabase Project URL</label>
+            <input type="url" id="sbUrl" value="${escapeHTML(creds.url)}" placeholder="https://xxxx.supabase.co" ${creds.hardcoded ? "readonly" : ""} required>
+          </div>
+          <div class="field">
+            <label for="sbKey">Supabase Anon Public Key</label>
+            <input type="text" id="sbKey" value="${escapeHTML(creds.key)}" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." ${creds.hardcoded ? "readonly" : ""} required>
           </div>
           <div class="aksi-group" style="margin-top:0.9rem;">
-            <button type="submit" class="btn btn-hijau">${isHardcoded ? "Muat Ulang dari Sheets" : "Simpan &amp; Muat Data"}</button>
-            <button type="button" class="btn btn-emas" id="btnPushManual">Kirim Data Lokal ke Sheets</button>
+            <button type="submit" class="btn btn-hijau">${creds.hardcoded ? "Muat Ulang dari PostgreSQL" : "Simpan &amp; Hubungkan"}</button>
+            <button type="button" class="btn btn-emas" id="btnMigrasiLocal">Migrasi Data Lokal ke PostgreSQL</button>
             <button type="button" class="btn btn-draft" onclick="tutupModal()">Tutup</button>
           </div>
         </form>
@@ -1112,41 +1181,38 @@
 
       document.getElementById("fDatabase").addEventListener("submit", async (e) => {
         e.preventDefault();
-        const urlVal = document.getElementById("dbWebAppUrl").value.trim();
-        setGsheetUrl(urlVal);
-        if (!urlVal) {
-          updateSyncBadge("offline", "Mode Lokal");
-          tutupModal();
-          return;
-        }
-        const remote = await fetchStateFromGsheet();
+        const u = document.getElementById("sbUrl").value.trim();
+        const k = document.getElementById("sbKey").value.trim();
+        setSupabaseCreds(u, k);
+        const remote = await fetchAllFromSupabase();
         if (remote) {
           tutupModal();
           renderDashboard();
-          alert("Berhasil terhubung dan memuat data dari Google Spreadsheet!");
+          alert("Berhasil terhubung ke database PostgreSQL Supabase!");
         } else {
-          alert("Gagal terhubung ke URL tersebut. Pastikan akses Web App diatur ke 'Anyone' (Siapa saja).");
+          alert("Gagal terhubung. Pastikan Project URL, Anon Key benar, dan file schema.sql sudah dijalankan di SQL Editor Supabase.");
         }
       });
 
-      document.getElementById("btnPushManual").addEventListener("click", async () => {
-        const urlVal = document.getElementById("dbWebAppUrl").value.trim();
-        if (!urlVal) {
-          alert("Masukkan URL Web App Google Apps Script terlebih dahulu.");
+      document.getElementById("btnMigrasiLocal").addEventListener("click", async () => {
+        const u = document.getElementById("sbUrl").value.trim();
+        const k = document.getElementById("sbKey").value.trim();
+        if (!u || !k) {
+          alert("Isi Project URL dan Anon Key terlebih dahulu.");
           return;
         }
-        setGsheetUrl(urlVal);
-        const ok = await pushStateToGsheet(loadState());
+        setSupabaseCreds(u, k);
+        const ok = await pushFullLocalToSupabase(loadState());
         if (ok) {
-          alert("Seluruh data saat ini berhasil dikirim ke Google Spreadsheet!");
+          alert("Seluruh data lokal berhasil dimigrasikan ke tabel PostgreSQL Supabase!");
         } else {
-          alert("Gagal mengirim data. Periksa URL dan izin akses Web App.");
+          alert("Migrasi gagal. Periksa apakah schema.sql sudah dijalankan.");
         }
       });
     });
 
     renderDashboard();
-    fetchStateFromGsheet().then((remote) => {
+    fetchAllFromSupabase().then((remote) => {
       if (remote) renderDashboard();
     });
   </script>
