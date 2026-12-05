@@ -47,6 +47,10 @@
     <h1>Masjid Darussalam Al-Amin</h1>
     <p class="sub">Masuk ke panel pengurus untuk mengelola konten, keuangan, dan tampilan situs.</p>
 
+    <div class="info-akses">
+      Username: <code>admin</code> · Password: <code>darussalam2026</code>
+    </div>
+
     <div class="error-msg" id="errBox">Username atau password salah.</div>
 
     <form id="formLogin">
@@ -77,38 +81,15 @@
       window.location.href = "dashboard.html";
     }
 
-    document.getElementById("formLogin").addEventListener("submit", async (e) => {
+    document.getElementById("formLogin").addEventListener("submit", (e) => {
       e.preventDefault();
-
-      const form = e.currentTarget;
-      const button = form.querySelector('button[type="submit"]');
       const u = document.getElementById("username").value.trim();
-      const p = document.getElementById("password").value;
-      const errorBox = document.getElementById("errBox");
-
-      errorBox.style.display = "none";
-      button.disabled = true;
-      button.textContent = "Memeriksa...";
-
-      try {
-        // Selalu cek akun terbaru di PostgreSQL, bukan username/password bawaan.
-        const creds = await getAdminCredentialsFromDatabase();
-
-        if (u === creds.username && p === creds.password) {
-          localStorage.setItem(SESSION_KEY, "1");
-          window.location.href = "dashboard.html";
-          return;
-        }
-
-        errorBox.textContent = "Username atau password salah.";
-        errorBox.style.display = "block";
-      } catch (error) {
-        console.error("Login gagal:", error);
-        errorBox.textContent = error.message || "Gagal menghubungi database. Coba lagi.";
-        errorBox.style.display = "block";
-      } finally {
-        button.disabled = false;
-        button.textContent = "Masuk";
+      const p = document.getElementById("password").value.trim();
+      if (u === "admin" && p === "darussalam2026") {
+        localStorage.setItem(SESSION_KEY, "1");
+        window.location.href = "dashboard.html";
+      } else {
+        document.getElementById("errBox").style.display = "block";
       }
     });
   </script>
