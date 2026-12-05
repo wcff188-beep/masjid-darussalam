@@ -99,7 +99,9 @@ const defaultState = {
     maps_embed_url: "",
     maps_link_url: "",
     catatan_footer: "Portal informasi dan pengelolaan administrasi DKM Masjid Darussalam Al-Amin.",
-    hak_cipta_footer: "© 2026 DKM Masjid Darussalam Al-Amin."
+    hak_cipta_footer: "© 2026 DKM Masjid Darussalam Al-Amin.",
+    admin_user: "admin",
+    admin_pass: "darussalam2026"
   },
   berita: [],
   agenda: [],
@@ -601,4 +603,28 @@ function escapeHTML(str) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+function getAdminCredentials() {
+  const st = loadState();
+  const user = (st.profil && st.profil.admin_user) ? st.profil.admin_user : "admin";
+  const pass = (st.profil && st.profil.admin_pass) ? st.profil.admin_pass : "darussalam2026";
+  return { username: user, password: pass };
+}
+
+async function updateAdminCredentials(oldPassword, newUsername, newPassword) {
+  const st = loadState();
+  const current = getAdminCredentials();
+  if (oldPassword !== current.password) {
+    throw new Error("Password lama tidak sesuai.");
+  }
+  st.profil = {
+    ...st.profil,
+    admin_user: newUsername.trim(),
+    admin_pass: newPassword.trim()
+  };
+  saveLocalCache(st);
+  await sbUpsertSettings(st.tema, st.profil);
+  await recordLog(st, "Ubah Akun", "Pengaturan", `Username diperbarui menjadi "${st.profil.admin_user}"`);
+  return true;
 }
