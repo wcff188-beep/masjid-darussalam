@@ -99,7 +99,9 @@ const defaultState = {
     maps_embed_url: "",
     maps_link_url: "",
     catatan_footer: "Portal informasi dan pengelolaan administrasi DKM Masjid Darussalam Al-Amin.",
-    hak_cipta_footer: "© 2026 DKM Masjid Darussalam Al-Amin."
+    hak_cipta_footer: "© 2026 DKM Masjid Darussalam Al-Amin.",
+    admin_user: "admin",
+    admin_pass: "darussalam2026"
   },
   berita: [],
   agenda: [],
@@ -601,4 +603,66 @@ function escapeHTML(str) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+function getAdminCredentials() {
+  const st = loadState();
+  const user = (st.profil && st.profil.admin_user) ? st.profil.admin_user : "admin";
+  const pass = (st.profil && st.profil.admin_pass) ? st.profil.admin_pass : "darussalam2026";
+  return { username: user, password: pass };
+}
+
+// Ambil akun terbaru dari PostgreSQL agar login tidak memakai kredensial lama
+// yang tersimpan di localStorage/perangkat.
+async function getAdminCredentialsFromDatabase() {
+  const creds = getSupabaseCreds();
+  if (!creds.url || !creds.key) {
+    return getAdminCredentials();
+  }
+
+  const response = await fetch(
+    `${creds.url}/rest/v1/pengaturan_masjid?id=eq.1&select=profil`,
+    {
+      headers: sbHeaders(creds),
+      cache: "no-store"
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error("Tidak dapat memeriksa akun dari database. Periksa koneksi Supabase.");
+  }
+
+  const rows = await response.json();
+  if (!Array.isArray(rows) || !rows.length || !rows[0].profil) {
+    return getAdminCredentials();
+  }
+
+  const profile = rows[0].profil;
+  const latest = {
+    username: profile.admin_user || "admin",
+    password: profile.admin_pass || "darussalam2026"
+  };
+
+  // Perbarui cache lokal dengan profil terbaru dari database.
+  const state = loadState();
+  state.profil = { ...state.profil, ...profile };
+  saveLocalCache(state);
+  return latest;
+}
+
+async function updateAdminCredentials(oldPassword, newUsername, newPassword) {
+  const st = loadState();
+  const current = getAdminCredentials();
+  if (oldPassword !== current.password) {
+    throw new Error("Password lama tidak sesuai.");
+  }
+  st.profil = {
+    ...st.profil,
+    admin_user: newUsername.trim(),
+    admin_pass: newPassword.trim()
+  };
+  saveLocalCache(st);
+  await sbUpsertSettings(st.tema, st.profil);
+  await recordLog(st, "Ubah Akun", "Pengaturan", `Username diperbarui menjadi "${st.profil.admin_user}"`);
+  return true;
 }

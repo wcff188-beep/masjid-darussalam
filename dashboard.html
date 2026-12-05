@@ -169,6 +169,7 @@
         <button type="button" class="tab-btn" data-tab="berita" onclick="pindahTab('berita')">Warta</button>
         <button type="button" class="tab-btn" data-tab="agenda" onclick="pindahTab('agenda')">Agenda</button>
         <button type="button" class="tab-btn" data-tab="galeri" onclick="pindahTab('galeri')">Galeri</button>
+        <button type="button" class="tab-btn" data-tab="akun" onclick="pindahTab('akun')">Akun Admin</button>
       </div>
 
       <!-- TAB 1: RINGKASAN & GRAFIK -->
@@ -366,6 +367,44 @@
           </div>
         </section>
       </div>
+
+      <!-- TAB 7: AKUN ADMIN -->
+      <div class="tab-pane" id="pane-akun">
+        <section class="panel" style="max-width:560px;">
+          <div class="panel-head">
+            <div>
+              <h2>Pengaturan Akun Login Admin</h2>
+              <p class="meta" style="margin-top:0.2rem;">Ubah username dan password pengurus. Perubahan langsung tersimpan ke database PostgreSQL dan berlaku di semua perangkat.</p>
+            </div>
+          </div>
+
+          <form id="formGantiAkun">
+            <div class="field">
+              <label for="akunUserSaatIni">Username Saat Ini</label>
+              <input type="text" id="akunUserSaatIni" readonly style="background:#f3f6f4;color:#55645d;">
+            </div>
+            <div class="field">
+              <label for="akunPassLama">Password Lama (Konfirmasi)</label>
+              <input type="password" id="akunPassLama" placeholder="Masukkan password saat ini" required>
+            </div>
+            <div class="field">
+              <label for="akunUserBaru">Username Baru</label>
+              <input type="text" id="akunUserBaru" placeholder="Masukkan username baru" required>
+            </div>
+            <div class="field">
+              <label for="akunPassBaru">Password Baru</label>
+              <input type="password" id="akunPassBaru" placeholder="Minimal 4 karakter" minlength="4" required>
+            </div>
+            <div class="field">
+              <label for="akunPassKonfirm">Ulangi Password Baru</label>
+              <input type="password" id="akunPassKonfirm" placeholder="Ketik ulang password baru" minlength="4" required>
+            </div>
+            <div class="aksi-group" style="margin-top:1rem;">
+              <button type="submit" class="btn btn-hijau" id="btnSimpanAkun">Simpan Username &amp; Password</button>
+            </div>
+          </form>
+        </section>
+      </div>
     </main>
   </div>
 
@@ -377,7 +416,7 @@
   </div>
 
   <script src="assets/config.js"></script>
-  <script src="assets/js/app.js"></script>
+  <script src="assets/js/app.js?v=20261205-2"></script>
   <script>
     if (localStorage.getItem(SESSION_KEY) !== "1") {
       window.location.href = "login.html";
@@ -401,6 +440,10 @@
         gambarGrafikKeuangan(loadState().keuangan);
       } else if (namaTab === "tema") {
         renderEditorTema();
+      } else if (namaTab === "akun") {
+        const creds = getAdminCredentials();
+        document.getElementById("akunUserSaatIni").value = creds.username;
+        document.getElementById("akunUserBaru").value = creds.username;
       }
     }
 
@@ -836,7 +879,9 @@
             telepon: document.getElementById("pTelp").value.trim(),
             email: document.getElementById("pEmail").value.trim(),
             catatan_footer: document.getElementById("pFooterCatatan").value.trim(),
-            hak_cipta_footer: document.getElementById("pFooterHak").value.trim()
+            hak_cipta_footer: document.getElementById("pFooterHak").value.trim(),
+            admin_user: st.profil.admin_user || "admin",
+            admin_pass: st.profil.admin_pass || "darussalam2026"
           };
           saveLocalCache(st);
           await sbUpsertSettings(st.tema, st.profil);
@@ -1211,9 +1256,47 @@
       });
     });
 
+    document.getElementById("formGantiAkun").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const passLama = document.getElementById("akunPassLama").value.trim();
+      const userBaru = document.getElementById("akunUserBaru").value.trim();
+      const passBaru = document.getElementById("akunPassBaru").value.trim();
+      const passKonfirm = document.getElementById("akunPassKonfirm").value.trim();
+
+      if (!userBaru) {
+        alert("Username baru tidak boleh kosong.");
+        return;
+      }
+      if (passBaru !== passKonfirm) {
+        alert("Konfirmasi password baru tidak cocok.");
+        return;
+      }
+
+      const btn = document.getElementById("btnSimpanAkun");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+
+      try {
+        await updateAdminCredentials(passLama, userBaru, passBaru);
+        alert("Username dan password berhasil diperbarui! Silakan login ulang dengan akun baru.");
+        localStorage.removeItem(SESSION_KEY);
+        window.location.href = "login.html";
+      } catch (err) {
+        alert("Gagal memperbarui akun: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Simpan Username & Password";
+      }
+    });
+
     renderDashboard();
     fetchAllFromSupabase().then((remote) => {
-      if (remote) renderDashboard();
+      if (remote) {
+        renderDashboard();
+        const creds = getAdminCredentials();
+        const elUser = document.getElementById("akunUserSaatIni");
+        if (elUser) elUser.value = creds.username;
+      }
     });
   </script>
 </body>
