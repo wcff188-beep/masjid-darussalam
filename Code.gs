@@ -1,6 +1,6 @@
 /**
- * Backend Google Apps Script untuk Portal Masjid Darussalam Al-Amin
- * Menyimpan seluruh data (Tema, Profil, Berita, Agenda, Galeri, Keuangan, Logs) ke Google Spreadsheet.
+- Backend Google Apps Script untuk Portal Masjid Darussalam Al-Amin
+- Menyimpan seluruh data (Tema, Profil, Berita, Agenda, Galeri, Keuangan, Logs, Admin) ke Google Spreadsheet.
  */
 
 function setupSheets() {
@@ -25,6 +25,15 @@ function setupSheets() {
       sheet.getRange(1, 1, 1, schemas[name].length).setFontWeight("bold");
     }
   });
+
+  // Inisialisasi akun admin default jika belum ada di Config
+  const configSheet = ss.getSheetByName("Config");
+  const rows = readSheetRows(configSheet);
+  const hasAdmin = rows.some(r => r.key === "admin_account");
+  if (!hasAdmin) {
+    const defaultAdmin = JSON.stringify({ username: "admin", password: "admin123" });
+    configSheet.appendRow(["admin_account", defaultAdmin]);
+  }
 }
 
 function doGet(e) {
@@ -71,6 +80,64 @@ function doPost(e) {
     const action = body.action || "sync_all";
     const ss = SpreadsheetApp.getActiveSpreadsheet();
 
+    // Aksi Login Admin
+    if (action === "login") {
+      const username = body.username;
+      const password = body.password;
+      const configRows = readSheetRows(ss.getSheetByName("Config"));
+      let adminData = { username: "admin", password: "admin123" };
+      
+      configRows.forEach(r => {
+        if (r.key === "admin_account" && r.value_json) {
+          try { adminData = JSON.parse(r.value_json); } catch (_) {}
+        }
+      });
+
+      if (username === adminData.username && password === adminData.password) {
+        return jsonResponse({ ok: true, message: "Login berhasil" });
+      } else {
+        return jsonResponse({ ok: false, error: "Username atau password salah." });
+      }
+    }
+
+    // Aksi Ganti Username & Password Admin
+    if (action === "update_admin") {
+      const oldPassword = body.oldPassword;
+      const newUsername = body.newUsername;
+      const newPassword = body.newPassword;
+
+      const configSheet = ss.getSheetByName("Config");
+      const configRows = readSheetRows(configSheet);
+      let adminData = { username: "admin", password: "admin123" };
+      let rowIndex = -1;
+
+      configRows.forEach((r, idx) => {
+        if (r.key === "admin_account") {
+          rowIndex = idx + 2; // Baris 1 adalah header
+          if (r.value_json) {
+            try { adminData = JSON.parse(r.value_json); } catch (_) {}
+          }
+        }
+      });
+
+      if (oldPassword !== adminData.password) {
+        return jsonResponse({ ok: false, error: "Password lama tidak sesuai!" });
+      }
+
+      const updatedAdmin = JSON.stringify({
+        username: newUsername || adminData.username,
+        password: newPassword || adminData.password
+      });
+
+      if (rowIndex > 1) {
+        configSheet.getRange(rowIndex, 2).setValue(updatedAdmin);
+      } else {
+        configSheet.appendRow(["admin_account", updatedAdmin]);
+      }
+
+      return jsonResponse({ ok: true, message: "Username dan password berhasil diperbarui." });
+    }
+
     if (action === "sync_all" && body.state) {
       const st = body.state;
 
@@ -78,6 +145,14 @@ function doPost(e) {
         { key: "tema", value_json: JSON.stringify(st.tema || {}) },
         { key: "profil", value_json: JSON.stringify(st.profil || {}) }
       ]);
+
+      // Pertahankan config admin jika sudah ada di sheet Config
+      const configSheet = ss.getSheetByName("Config");
+      const existingRows = readSheetRows(configSheet);
+      const adminRow = existingRows.find(r => r.key === "admin_account");
+      if (adminRow) {
+        configSheet.appendRow(["admin_account", adminRow.value_json]);
+      }
 
       writeRows(
         ss.getSheetByName("Berita"),
@@ -106,7 +181,7 @@ function doPost(e) {
       writeRows(
         ss.getSheetByName("Logs"),
         ["id", "aksi", "modul", "detail", "waktu", "pengguna"],
-        (st.logs || []).slice(0, 25)
+        (st.logs || []).slice(0, URLSearchParams ? 25 : 25)
       );
 
       return jsonResponse({ ok: true, message: "Data berhasil disinkronkan ke Google Spreadsheet." });
