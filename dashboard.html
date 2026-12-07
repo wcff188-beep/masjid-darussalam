@@ -166,18 +166,18 @@
         <button type="button" class="tab-btn active" data-tab="ringkasan" onclick="pindahTab('ringkasan')">Ringkasan</button>
         <button type="button" class="tab-btn" data-tab="tema" onclick="pindahTab('tema')">Edit Tema &amp; Banner</button>
         <button type="button" class="tab-btn" data-tab="keuangan" onclick="pindahTab('keuangan')">Keuangan</button>
-        <button type="button" class="tab-btn" data-tab="berita" onclick="pindahTab('berita')">Warta</button>
+        <button type="button" class="tab-btn" data-tab="berita" onclick="pindahTab('berita')">Informasi</button>
+        <a class="tab-btn" href="https://zakat-darussalam.vercel.app" target="_blank" rel="noopener noreferrer" id="tabBtnZis">ZIS</a>
         <button type="button" class="tab-btn" data-tab="agenda" onclick="pindahTab('agenda')">Agenda</button>
-        <button type="button" class="tab-btn" data-tab="galeri" onclick="pindahTab('galeri')">Galeri</button>
         <button type="button" class="tab-btn" data-tab="akun" onclick="pindahTab('akun')">Akun Admin</button>
       </div>
 
       <!-- TAB 1: RINGKASAN & GRAFIK -->
       <div class="tab-pane active" id="pane-ringkasan">
         <section class="stats-grid">
-          <div class="stat-card"><div class="stat-label">Warta</div><div class="stat-val" id="statBerita">0</div></div>
+          <div class="stat-card"><div class="stat-label">Informasi</div><div class="stat-val" id="statBerita">0</div></div>
           <div class="stat-card"><div class="stat-label">Agenda</div><div class="stat-val" id="statAgenda">0</div></div>
-          <div class="stat-card"><div class="stat-label">Galeri</div><div class="stat-val" id="statGaleri">0</div></div>
+          <div class="stat-card" style="display:none;"><div class="stat-label">Galeri</div><div class="stat-val" id="statGaleri">0</div></div>
           <div class="stat-card"><div class="stat-label">Penerimaan</div><div class="stat-val" id="statMasuk">Rp 0</div></div>
           <div class="stat-card"><div class="stat-label">Pengeluaran</div><div class="stat-val" id="statKeluar">Rp 0</div></div>
           <div class="stat-card highlight"><div class="stat-label">Saldo Kas</div><div class="stat-val" id="statSaldo">Rp 0</div></div>
@@ -324,13 +324,30 @@
       <div class="tab-pane" id="pane-berita">
         <section class="panel">
           <div class="panel-head">
-            <h2>Warta &amp; Pengumuman</h2>
-            <button class="btn btn-hijau btn-sm" onclick="bukaFormBerita()">+ Tambah Warta</button>
+            <h2>Informasi</h2>
+            <button class="btn btn-hijau btn-sm" onclick="bukaFormBerita()">+ Tambah Informasi</button>
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Judul</th><th>Status</th><th>Tanggal</th><th>Aksi</th></tr></thead>
+              <thead><tr><th>Judul</th><th>Kategori</th><th>Status</th><th>Tanggal</th><th>Aksi</th></tr></thead>
               <tbody id="tbodyBerita"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB: ZIS -->
+      <div class="tab-pane" id="pane-zis">
+        <section class="stats-grid" style="margin-bottom:1rem;">
+          <div class="stat-card"><div class="stat-label">Menunggu Konfirmasi</div><div class="stat-val" id="statZisBaru">0</div></div>
+          <div class="stat-card highlight"><div class="stat-label">Total Terkonfirmasi</div><div class="stat-val" id="statZisTotal">Rp 0</div></div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><h2>ZIS dari Jamaah</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Tanggal</th><th>Muzakki</th><th>Jenis / Tujuan</th><th>Nominal</th><th>Metode</th><th>Status</th><th>Aksi</th></tr></thead>
+              <tbody id="tbodyZis"></tbody>
             </table>
           </div>
         </section>
@@ -682,7 +699,8 @@
       document.getElementById("tbodyBerita").innerHTML = state.berita.length
         ? state.berita.map((b) => `
             <tr>
-              <td>${escapeHTML(b.judul)}</td>
+              <td>${escapeHTML(b.judul)}${youtubeId(b.youtube_url) ? " ▶" : ""}</td>
+              <td>${escapeHTML(b.kategori || "-")}</td>
               <td><span class="badge-status ${b.status === "published" ? "st-published" : "st-draft"}">${b.status === "published" ? "Terbit" : "Draft"}</span></td>
               <td>${formatTanggal(b.tanggal)}</td>
               <td><div class="aksi-group">
@@ -692,7 +710,33 @@
               </div></td>
             </tr>
           `).join("")
-        : `<tr><td colspan="4">Belum ada warta.</td></tr>`;
+        : `<tr><td colspan="5">Belum ada informasi.</td></tr>`;
+
+      const zisList = state.zis || [];
+      const zisBaru = zisList.filter((z) => z.status !== "terkonfirmasi").length;
+      document.getElementById("tabBtnZis").textContent = zisBaru ? `ZIS (${zisBaru})` : "ZIS";
+      document.getElementById("statZisBaru").textContent = zisBaru;
+      document.getElementById("statZisTotal").textContent = formatRupiah(zisList.filter((z) => z.status === "terkonfirmasi").reduce((a, z) => a + Number(z.nominal || 0), 0));
+      document.getElementById("tbodyZis").innerHTML = zisList.length
+        ? zisList.map((z) => {
+            const wa = String(z.whatsapp || "").replace(/\D/g, "").replace(/^0/, "62");
+            const ok = z.status === "terkonfirmasi";
+            return `
+            <tr>
+              <td>${formatTanggal(z.tanggal)}</td>
+              <td><strong>${escapeHTML(z.nama)}</strong><br><span class="meta">${escapeHTML(z.whatsapp || "-")}${z.alamat ? " · " + escapeHTML(z.alamat) : ""}</span></td>
+              <td>${escapeHTML(z.jenis)}${z.tujuan ? "<br><span class=\"meta\">" + escapeHTML(z.tujuan) + "</span>" : ""}${z.rincian ? "<br><span class=\"meta\">" + escapeHTML(z.rincian) + "</span>" : ""}${z.catatan ? "<br><span class=\"meta\">“" + escapeHTML(z.catatan) + "”</span>" : ""}</td>
+              <td><strong>${Number(z.nominal) ? formatRupiah(z.nominal) : "-"}</strong></td>
+              <td>${escapeHTML(z.metode || "-")}${z.bukti_url ? `<br><a href="${z.bukti_url}" target="_blank" rel="noopener">Lihat bukti</a>` : ""}</td>
+              <td><span class="badge-status ${ok ? "st-published" : "st-draft"}">${ok ? "Terkonfirmasi" : "Baru"}</span></td>
+              <td><div class="aksi-group">
+                <button class="btn ${ok ? "btn-draft" : "btn-hijau"} btn-sm" onclick="toggleZis('${z.id}')">${ok ? "Batalkan" : "Konfirmasi"}</button>
+                ${wa ? `<a class="btn btn-emas btn-sm" target="_blank" rel="noopener" href="https://wa.me/${wa}">WA</a>` : ""}
+                <button class="btn btn-hapus btn-sm" onclick="hapusItem('zis','${z.id}')">Hapus</button>
+              </div></td>
+            </tr>`;
+          }).join("")
+        : `<tr><td colspan="7">Belum ada ZIS masuk.</td></tr>`;
 
       document.getElementById("tbodyAgenda").innerHTML = state.agenda.length
         ? state.agenda.map((a) => `
@@ -760,12 +804,27 @@
       }
     }
 
+    async function toggleZis(id) {
+      const state = loadState();
+      const item = (state.zis || []).find((x) => String(x.id) === String(id));
+      if (!item) return;
+      item.status = item.status === "terkonfirmasi" ? "baru" : "terkonfirmasi";
+      saveLocalCache(state);
+      try {
+        await sbUpsertRow("zis", item);
+        await recordLog(state, `Status (${item.status})`, "ZIS", item.nama);
+        renderDashboard();
+      } catch (err) {
+        alert("Gagal memperbarui status: " + err.message);
+      }
+    }
+
     async function hapusItem(koleksi, id) {
       if (!confirm("Hapus data ini secara permanen dari database?")) return;
       const state = loadState();
       const idx = state[koleksi].findIndex((x) => String(x.id) === String(id));
       if (idx === -1) return;
-      const nama = state[koleksi][idx].judul || state[koleksi][idx].nama_kegiatan || state[koleksi][idx].uraian;
+      const nama = state[koleksi][idx].judul || state[koleksi][idx].nama_kegiatan || state[koleksi][idx].uraian || state[koleksi][idx].nama;
       state[koleksi].splice(idx, 1);
       saveLocalCache(state);
       try {
@@ -832,6 +891,30 @@
             <div class="field"><label>Telepon / WA</label><input type="text" id="pTelp" value="${escapeHTML(p.telepon)}"></div>
             <div class="field"><label>Email</label><input type="email" id="pEmail" value="${escapeHTML(p.email)}"></div>
           </div>
+          <div class="field" style="margin-top:1rem;border-top:1px solid var(--garis);padding-top:0.9rem;"><label style="font-size:0.95rem;">Pengaturan Halaman ZIS</label></div>
+          <div class="field">
+            <label>Foto Background Banner ZIS</label>
+            <input type="file" id="pZisBg" accept="image/*">
+            ${p.zis_background ? `
+              <img src="${p.zis_background}" class="preview-thumb" alt="Pratinjau Background ZIS">
+              <button type="button" class="btn btn-draft btn-sm" style="margin-top:0.35rem;" id="btnHapusZisBg">Hapus Background ZIS</button>
+            ` : ""}
+            <small>Kosong = memakai foto banner beranda.</small>
+          </div>
+          <div class="field">
+            <label>Gambar QRIS</label>
+            <input type="file" id="pQris" accept="image/*">
+            ${p.qris_gambar ? `
+              <img src="${p.qris_gambar}" class="preview-thumb" alt="Pratinjau QRIS">
+              <button type="button" class="btn btn-draft btn-sm" style="margin-top:0.35rem;" id="btnHapusQris">Hapus QRIS</button>
+            ` : ""}
+            <small>Metode QRIS di formulir hanya muncul datanya bila gambar ini diunggah.</small>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Bank (untuk ZIS)</label><input type="text" id="pBank" value="${escapeHTML(p.bank_nama || "")}" placeholder="BRI"></div>
+            <div class="field"><label>No. Rekening</label><input type="text" id="pRek" value="${escapeHTML(p.bank_rekening || "")}"></div>
+          </div>
+          <div class="field"><label>Atas Nama Rekening</label><input type="text" id="pRekNama" value="${escapeHTML(p.bank_atas_nama || "")}"></div>
           <div class="field"><label>Catatan Footer</label><textarea id="pFooterCatatan">${escapeHTML(p.catatan_footer)}</textarea></div>
           <div class="field"><label>Hak Cipta Footer</label><input type="text" id="pFooterHak" value="${escapeHTML(p.hak_cipta_footer)}"></div>
           <div class="aksi-group" style="margin-top:0.9rem;">
@@ -844,6 +927,12 @@
 
       let hapusBgFlag = false;
       let hapusHeroFlag = false;
+      let hapusQrisFlag = false;
+      let hapusZisBgFlag = false;
+      const bQ = document.getElementById("btnHapusQris");
+      if (bQ) bQ.addEventListener("click", () => { hapusQrisFlag = true; bQ.textContent = "Akan dihapus saat disimpan"; });
+      const bZ = document.getElementById("btnHapusZisBg");
+      if (bZ) bZ.addEventListener("click", () => { hapusZisBgFlag = true; bZ.textContent = "Akan dihapus saat disimpan"; });
 
       const btnHapusBg = document.getElementById("btnHapusBg");
       if (btnHapusBg) btnHapusBg.addEventListener("click", () => { hapusBgFlag = true; btnHapusBg.textContent = "Akan dihapus saat disimpan"; });
@@ -862,6 +951,8 @@
           const bgFile = await uploadMediaFile(document.getElementById("pBg"), "profil");
           const heroFile = await uploadMediaFile(document.getElementById("pHero"), "profil");
           const logoFile = await uploadMediaFile(document.getElementById("pLogo"), "profil");
+          const qrisFile = await uploadMediaFile(document.getElementById("pQris"), "profil");
+          const zisBgFile = await uploadMediaFile(document.getElementById("pZisBg"), "profil");
 
           st.profil = {
             kicker_hero: document.getElementById("pKicker").value.trim(),
@@ -878,6 +969,11 @@
             maps_link_url: document.getElementById("pMapsLink").value.trim(),
             telepon: document.getElementById("pTelp").value.trim(),
             email: document.getElementById("pEmail").value.trim(),
+            qris_gambar: qrisFile ? qrisFile.dataUrl : (hapusQrisFlag ? "" : (st.profil.qris_gambar || "")),
+            zis_background: zisBgFile ? zisBgFile.dataUrl : (hapusZisBgFlag ? "" : (st.profil.zis_background || "")),
+            bank_nama: document.getElementById("pBank").value.trim(),
+            bank_rekening: document.getElementById("pRek").value.trim(),
+            bank_atas_nama: document.getElementById("pRekNama").value.trim(),
             catatan_footer: document.getElementById("pFooterCatatan").value.trim(),
             hak_cipta_footer: document.getElementById("pFooterHak").value.trim(),
             admin_user: st.profil.admin_user || "admin",
@@ -901,13 +997,22 @@
     function bukaFormBerita(id = null) {
       const state = loadState();
       const item = id ? state.berita.find((b) => String(b.id) === String(id)) : null;
-      document.getElementById("modalFormTitle").textContent = item ? "Edit Warta" : "Tambah Warta";
+      document.getElementById("modalFormTitle").textContent = item ? "Edit Informasi" : "Tambah Informasi";
       document.getElementById("modalFormBody").innerHTML = `
         <form id="fBerita">
           <div class="field"><label>Judul</label><input type="text" id="bJudul" value="${escapeHTML(item ? item.judul : "")}" required></div>
           <div class="field"><label>Ringkasan</label><input type="text" id="bRingkasan" value="${escapeHTML(item ? item.ringkasan : "")}"></div>
           <div class="field"><label>Isi</label><textarea id="bIsi" required>${escapeHTML(item ? item.isi : "")}</textarea></div>
+          <div class="field"><label>Kategori</label>
+            <select id="bKategori">
+              ${KATEGORI_INFORMASI.map((k) => `<option value="${k}" ${item && item.kategori === k ? "selected" : ""}>${k}</option>`).join("")}
+            </select>
+          </div>
           <div class="field"><label>Gambar (opsional)</label><input type="file" id="bGambar" accept="image/*"></div>
+          <div class="field"><label>Link YouTube (opsional)</label>
+            <input type="url" id="bYoutube" placeholder="https://www.youtube.com/watch?v=..." value="${escapeHTML(item ? (item.youtube_url || "") : "")}">
+            <div id="bYoutubePreview" style="margin-top:0.5rem;"></div>
+          </div>
           <div class="field"><label>Status</label>
             <select id="bStatus">
               <option value="draft" ${item && item.status === "draft" ? "selected" : ""}>Draft</option>
@@ -922,8 +1027,22 @@
       `;
       document.getElementById("modalForm").classList.add("open");
 
+      const inpYt = document.getElementById("bYoutube");
+      const prevYt = document.getElementById("bYoutubePreview");
+      const updateYtPreview = () => {
+        const v = inpYt.value.trim();
+        if (!v) { prevYt.innerHTML = ""; return; }
+        prevYt.innerHTML = youtubeId(v)
+          ? youtubeEmbedHTML(v)
+          : `<small style="color:var(--merah);">Link YouTube tidak dikenali. Contoh: https://youtu.be/xxxxxxxxxxx</small>`;
+      };
+      inpYt.addEventListener("input", updateYtPreview);
+      updateYtPreview();
+
       document.getElementById("fBerita").addEventListener("submit", async (e) => {
         e.preventDefault();
+        const ytVal = inpYt.value.trim();
+        if (ytVal && !youtubeId(ytVal)) { alert("Link YouTube tidak valid."); return; }
         const btn = document.getElementById("btnSaveBerita");
         btn.disabled = true;
         btn.textContent = "Menyimpan...";
@@ -936,6 +1055,8 @@
             ringkasan: document.getElementById("bRingkasan").value.trim(),
             isi: document.getElementById("bIsi").value.trim(),
             gambar: imgFile ? imgFile.dataUrl : (item ? item.gambar : ""),
+            kategori: document.getElementById("bKategori").value,
+            youtube_url: document.getElementById("bYoutube").value.trim(),
             status: document.getElementById("bStatus").value,
             tanggal: item ? item.tanggal : new Date().toISOString()
           };
@@ -947,11 +1068,11 @@
           }
           saveLocalCache(st);
           await sbUpsertRow("berita", payload);
-          await recordLog(st, `${item ? "Edit" : "Tambah"} (${payload.status})`, "Warta", payload.judul);
+          await recordLog(st, `${item ? "Edit" : "Tambah"} (${payload.status})`, "Informasi", payload.judul);
           tutupModal();
           renderDashboard();
         } catch (err) {
-          alert("Gagal menyimpan warta: " + err.message);
+          alert("Gagal menyimpan informasi: " + err.message);
         } finally {
           btn.disabled = false;
         }
@@ -1297,6 +1418,174 @@
         const elUser = document.getElementById("akunUserSaatIni");
         if (elUser) elUser.value = creds.username;
       }
+    });
+  </script>
+  <script>
+    // ===== Ekspor tabel ke Excel / PDF =====
+    const LIB = {
+      xlsx: "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js",
+      jspdf: "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+      autotable: "https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"
+    };
+    const dimuat = {};
+    function muatLib(key) {
+      if (!dimuat[key]) {
+        dimuat[key] = new Promise((res, rej) => {
+          const el = document.createElement("script");
+          el.src = LIB[key];
+          el.onload = res;
+          el.onerror = () => { delete dimuat[key]; rej(new Error("Gagal memuat pustaka ekspor. Periksa koneksi internet.")); };
+          document.head.appendChild(el);
+        });
+      }
+      return dimuat[key];
+    }
+
+    const tglRingkas = (iso) => {
+      if (!iso) return "";
+      const d = new Date(iso);
+      return isNaN(d) ? String(iso).slice(0, 10) : d.toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" });
+    };
+    const statusLabel = (s) => (s === "published" ? "Terbit" : s === "draft" ? "Draft" : s === "terkonfirmasi" ? "Terkonfirmasi" : s === "baru" ? "Baru" : (s || ""));
+
+    // Definisi kolom tiap tabel. angka:true = kolom nominal rupiah
+    const TABEL_EKSPOR = {
+      keuangan: {
+        judul: "Laporan Keuangan",
+        data: (st) => st.keuangan,
+        kolom: [
+          ["Tanggal", (k) => tglRingkas(k.tanggal)],
+          ["Jenis", (k) => (k.jenis === "pemasukan" ? "Penerimaan" : "Pengeluaran")],
+          ["Kategori", (k) => k.kategori],
+          ["Uraian", (k) => k.uraian],
+          ["Nominal", (k) => Number(k.nominal || 0), true],
+          ["Status", (k) => statusLabel(k.status)]
+        ],
+        ringkasan: (st) => {
+          const masuk = st.keuangan.filter((k) => k.jenis === "pemasukan").reduce((a, k) => a + Number(k.nominal || 0), 0);
+          const keluar = st.keuangan.filter((k) => k.jenis !== "pemasukan").reduce((a, k) => a + Number(k.nominal || 0), 0);
+          return [["Total Penerimaan", masuk], ["Total Pengeluaran", keluar], ["Saldo Kas", masuk - keluar]];
+        }
+      },
+      berita: {
+        judul: "Informasi",
+        data: (st) => st.berita,
+        kolom: [
+          ["Tanggal", (b) => tglRingkas(b.tanggal)],
+          ["Judul", (b) => b.judul],
+          ["Kategori", (b) => b.kategori || ""],
+          ["Ringkasan", (b) => b.ringkasan || ""],
+          ["Link YouTube", (b) => b.youtube_url || ""],
+          ["Status", (b) => statusLabel(b.status)]
+        ]
+      },
+      zis: {
+        judul: "ZIS dari Jamaah",
+        data: (st) => st.zis || [],
+        kolom: [
+          ["Tanggal", (z) => tglRingkas(z.tanggal)],
+          ["Nama", (z) => z.nama],
+          ["WhatsApp", (z) => z.whatsapp || ""],
+          ["Alamat", (z) => z.alamat || ""],
+          ["Jenis", (z) => z.jenis],
+          ["Tujuan", (z) => z.tujuan || ""],
+          ["Rincian", (z) => z.rincian || ""],
+          ["Nominal", (z) => Number(z.nominal || 0), true],
+          ["Metode", (z) => z.metode || ""],
+          ["Catatan", (z) => z.catatan || ""],
+          ["Status", (z) => statusLabel(z.status)]
+        ],
+        ringkasan: (st) => [["Total Terkonfirmasi", (st.zis || []).filter((z) => z.status === "terkonfirmasi").reduce((a, z) => a + Number(z.nominal || 0), 0)]]
+      },
+      agenda: {
+        judul: "Agenda dan Jadwal",
+        data: (st) => st.agenda,
+        kolom: [
+          ["Waktu", (a) => a.tanggal || ""],
+          ["Kegiatan", (a) => a.nama_kegiatan],
+          ["Lokasi", (a) => a.lokasi || ""],
+          ["Keterangan", (a) => a.deskripsi || ""],
+          ["Status", (a) => statusLabel(a.status)]
+        ]
+      }
+    };
+
+    function bentukBaris(def) {
+      const st = loadState();
+      const rows = def.data(st).map((r) => def.kolom.map((k) => k[1](r)));
+      return { st, rows, head: def.kolom.map((k) => k[0]) };
+    }
+    const rpTeks = (n) => "Rp " + Number(n).toLocaleString("id-ID");
+    const namaFile = (kunci) => `${kunci}-${new Date().toISOString().slice(0, 10)}`;
+
+    async function eksporTabel(kunci, format, tombol) {
+      const def = TABEL_EKSPOR[kunci];
+      const { st, rows, head } = bentukBaris(def);
+      if (!rows.length) { alert("Belum ada data untuk diekspor."); return; }
+      const label = tombol ? tombol.textContent : "";
+      if (tombol) { tombol.disabled = true; tombol.textContent = "Memproses..."; }
+      try {
+        const masjid = [st.profil.nama_masjid, st.profil.sub_nama_masjid].filter(Boolean).join(" ");
+        const ring = def.ringkasan ? def.ringkasan(st) : [];
+        if (format === "excel") {
+          await muatLib("xlsx");
+          const aoa = [[masjid], [def.judul], ["Dicetak: " + tglRingkas(new Date().toISOString())], [], head, ...rows];
+          if (ring.length) { aoa.push([]); ring.forEach(([k, v]) => aoa.push([k, v])); }
+          const ws = XLSX.utils.aoa_to_sheet(aoa);
+          const idxNominal = def.kolom.findIndex((k) => k[2]);
+          if (idxNominal >= 0) {
+            const range = XLSX.utils.decode_range(ws["!ref"]);
+            for (let r = 5; r <= range.e.r; r++) {
+              const sel = ws[XLSX.utils.encode_cell({ r, c: idxNominal })];
+              if (sel && typeof sel.v === "number") sel.z = "#,##0";
+            }
+          }
+          ws["!cols"] = head.map((h, i) => ({ wch: Math.min(40, Math.max(h.length + 2, ...rows.map((r) => String(r[i] ?? "").length + 2))) }));
+          const wb = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(wb, ws, def.judul.slice(0, 30));
+          XLSX.writeFile(wb, namaFile(kunci) + ".xlsx");
+        } else {
+          await muatLib("jspdf");
+          await muatLib("autotable");
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF({ orientation: head.length > 6 ? "landscape" : "portrait", unit: "pt", format: "a4" });
+          doc.setFontSize(14); doc.text(masjid, 40, 40);
+          doc.setFontSize(11); doc.text(def.judul, 40, 58);
+          doc.setFontSize(9); doc.text("Dicetak: " + tglRingkas(new Date().toISOString()), 40, 72);
+          const body = rows.map((r) => r.map((v, i) => (def.kolom[i][2] ? rpTeks(v) : String(v ?? ""))));
+          const kolomNominal = def.kolom.findIndex((k) => k[2]);
+          doc.autoTable({
+            head: [head], body, startY: 86,
+            styles: { fontSize: 8, cellPadding: 4, overflow: "linebreak" },
+            headStyles: { fillColor: [12, 53, 37] },
+            columnStyles: kolomNominal >= 0 ? { [kolomNominal]: { halign: "right" } } : {}
+          });
+          if (ring.length) {
+            let y = doc.lastAutoTable.finalY + 22;
+            doc.setFontSize(10);
+            ring.forEach(([k, v]) => { doc.text(`${k}: ${rpTeks(v)}`, 40, y); y += 15; });
+          }
+          doc.save(namaFile(kunci) + ".pdf");
+        }
+      } catch (err) {
+        alert("Ekspor gagal: " + err.message);
+      } finally {
+        if (tombol) { tombol.disabled = false; tombol.textContent = label; }
+      }
+    }
+
+    // Pasang tombol Excel / PDF di setiap panel tabel
+    Object.keys(TABEL_EKSPOR).forEach((kunci) => {
+      const head = document.querySelector(`#pane-${kunci} .panel-head`);
+      if (!head) return;
+      const box = document.createElement("div");
+      box.className = "aksi-group";
+      box.style.marginLeft = "auto";
+      box.innerHTML = `<button type="button" class="btn btn-emas btn-sm" data-fmt="excel">Ekspor Excel</button><button type="button" class="btn btn-emas btn-sm" data-fmt="pdf">Ekspor PDF</button>`;
+      box.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => eksporTabel(kunci, b.dataset.fmt, b)));
+      const tambah = head.querySelector("button");
+      head.style.flexWrap = "wrap"; head.style.gap = "0.6rem";
+      head.appendChild(box);
     });
   </script>
 </body>

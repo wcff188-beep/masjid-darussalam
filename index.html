@@ -103,26 +103,107 @@
       margin-top: 0.2rem;
     }
 
-    .contact-item {
-      padding: 0.8rem 0;
-      border-bottom: 1px solid #edf2ef;
+    /* Footer - gaya "Get In Touch" */
+    footer#footer {
+      background: #1b2536;
+      color: #c9ced6;
+      border-top: 0;
     }
-    .contact-item:last-of-type {
-      border-bottom: none;
+    .ft-top {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 3rem;
+      padding: 3.5rem 0 3rem;
     }
-    .contact-label {
-      font-size: 0.74rem;
+    @media (min-width: 900px) {
+      .ft-top { grid-template-columns: 1.35fr 1fr 1.2fr; gap: 3rem; padding: 4rem 0 3.5rem; }
+    }
+    .ft-logo { display: block; height: 62px; width: auto; max-width: 100%; margin-bottom: 1.5rem; }
+    .ft-logo-text { font-size: 1.5rem; font-weight: 800; color: #ffffff; line-height: 1.15; margin-bottom: 1.5rem; }
+    .ft-desc { font-size: 0.95rem; line-height: 1.75; color: #c9ced6; max-width: 520px; }
+    .ft-title {
+      position: relative;
+      display: inline-block;
+      font-size: 1.3rem;
       font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--emas);
-      margin-bottom: 0.2rem;
+      color: #ffffff;
+      padding-bottom: 0.6rem;
+      margin-bottom: 1.9rem;
+      line-height: 1.2;
     }
-    .contact-value {
-      font-size: 0.94rem;
-      font-weight: 500;
-      color: var(--teks);
+    .ft-title::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 34px;
+      height: 3px;
+      background: #06b6d4;
     }
+    .ft-links { list-style: none; }
+    .ft-links li { margin-bottom: 1.05rem; }
+    .ft-links a { color: #c9ced6; text-decoration: none; font-size: 0.95rem; transition: color 0.15s; }
+    .ft-links a:hover { color: #06b6d4; }
+    .ft-item { display: flex; align-items: flex-start; gap: 0.95rem; margin-bottom: 1.5rem; }
+    .ft-icon {
+      flex: 0 0 auto;
+      width: 42px;
+      height: 42px;
+      border-radius: 6px;
+      background: #06b6d4;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ft-icon svg {
+      width: 21px;
+      height: 21px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .ft-label { font-size: 1rem; font-weight: 700; color: #ffffff; line-height: 1.4; margin-bottom: 0.15rem; }
+    .ft-value { font-size: 0.95rem; line-height: 1.7; color: #c9ced6; word-break: break-word; }
+    .ft-value a { color: inherit; text-decoration: none; }
+    .ft-value a:hover { color: #06b6d4; }
+    .ft-bottom {
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 1.5rem 0 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.4rem;
+    }
+    @media (min-width: 900px) {
+      .ft-bottom { flex-direction: row; align-items: center; justify-content: space-between; }
+    }
+    .ft-copy { font-size: 1rem; color: #c9ced6; }
+    .ft-copy b { font-weight: 500; color: #06b6d4; text-transform: uppercase; }
+    .ft-social { display: flex; flex-wrap: wrap; gap: 0.7rem; justify-content: center; }
+    .ft-social a {
+      width: 42px;
+      height: 42px;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #1b2536;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, color 0.15s;
+    }
+    .ft-social a:hover { background: #06b6d4; color: #ffffff; }
+    .ft-social svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .contact-map-only { max-width: 720px; margin: 0 auto; }
 
     .maps-card {
       background: var(--putih);
@@ -196,10 +277,9 @@
       <nav id="navUtama">
         <a href="#beranda">Beranda</a>
         <a href="#profil">Profil</a>
-        <a href="#kegiatan-terbaru">Kegiatan</a>
-        <a href="#berita">Warta</a>
+        <a href="#berita">Informasi</a>
+        <a href="https://zakat-darussalam.vercel.app" target="_blank" rel="noopener noreferrer">ZIS</a>
         <a href="#jadwal">Jadwal</a>
-        <a href="#galeri">Galeri</a>
         <a href="#keuangan">Keuangan</a>
         <a href="#kontak">Lokasi &amp; Kontak</a>
       </nav>
@@ -235,22 +315,13 @@
       <div class="card" id="boxProfil"></div>
     </section>
 
-    <section class="container" id="kegiatan-terbaru">
-      <div class="sec-head">
-        <span class="sec-kicker">Sorotan</span>
-        <h2>Kegiatan Terbaru</h2>
-        <div class="sec-line"></div>
-      </div>
-      <div class="grid-3" id="listKegiatanTerbaru"></div>
-    </section>
-
     <section class="container" id="berita">
       <div class="sec-head">
         <span class="sec-kicker">Informasi</span>
-        <h2>Warta &amp; Pengumuman</h2>
+        <h2>Informasi</h2>
         <div class="sec-line"></div>
       </div>
-      <div class="grid-3" id="listBerita"></div>
+      <div class="info-grid" id="listBerita"></div>
     </section>
 
     <section class="container" id="jadwal">
@@ -260,15 +331,6 @@
         <div class="sec-line"></div>
       </div>
       <div id="boxJadwal"></div>
-    </section>
-
-    <section class="container" id="galeri">
-      <div class="sec-head">
-        <span class="sec-kicker">Dokumentasi</span>
-        <h2>Galeri Foto</h2>
-        <div class="sec-line"></div>
-      </div>
-      <div class="grid-4" id="listGaleri"></div>
     </section>
 
     <section class="container" id="keuangan">
@@ -300,28 +362,45 @@
         <h2>Alamat, Kontak &amp; Peta Lokasi</h2>
         <div class="sec-line"></div>
       </div>
-      <div class="grid-2-contact">
-        <div class="card" id="boxKontak"></div>
-        <div class="maps-card">
-          <iframe
-            id="iframeMaps"
-            class="maps-frame"
-            title="Peta Lokasi Masjid Darussalam Al-Amin"
-            loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade"
-            allowfullscreen>
-          </iframe>
-        </div>
+      <div class="maps-card contact-map-only" style="min-height:0;">
+        <iframe
+          id="iframeMaps"
+          class="maps-frame"
+          style="min-height:240px;height:240px;"
+          title="Peta Lokasi Masjid"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen>
+        </iframe>
       </div>
     </section>
   </div>
 
   <footer id="footer">
-    <div class="container" style="padding-top:2.25rem;padding-bottom:2.25rem;">
-      <p id="footerCatatan" style="margin-bottom:0.65rem;opacity:0.92;max-width:760px;"></p>
-      <div class="footer-bottom">
-        <p id="footerHakCipta" style="font-size:0.84rem;opacity:0.78;">© 2026 DKM Masjid Darussalam Al-Amin.</p>
-        <a href="login.html" class="admin-secret-link" id="linkPengurus" title="Akses Pengurus">DKM</a>
+    <div class="container">
+      <div class="ft-top">
+        <div>
+          <div id="footerBrand"></div>
+          <p class="ft-desc" id="footerCatatan"></p>
+        </div>
+        <div>
+          <h3 class="ft-title">Company</h3>
+          <ul class="ft-links">
+            <li><a href="#profil">About Us</a></li>
+            <li><a href="#berita">Berita</a></li>
+            <li><a href="#jadwal">Event</a></li>
+            <li><a href="#keuangan">Keuangan</a></li>
+            <li><a href="#kontak">Contact Us</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="ft-title">Get In Touch</h3>
+          <div id="boxKontak"></div>
+        </div>
+      </div>
+      <div class="ft-bottom">
+        <p class="ft-copy"><span id="footerHakCipta"></span> <a href="login.html" class="admin-secret-link" id="linkPengurus" title="Akses Pengurus">DKM</a></p>
+        <div class="ft-social" id="boxSosmed"></div>
       </div>
     </div>
   </footer>
@@ -395,31 +474,23 @@
       }
 
       const agendaPub = state.agenda.filter((a) => a.status === "published");
-      const agendaTerbaru = agendaPub.filter((a) => a.info_terbaru).slice(0, 4);
-      const listKT = document.getElementById("listKegiatanTerbaru");
-      listKT.innerHTML = agendaTerbaru.length
-        ? agendaTerbaru.map((ag) => `
-            <article class="card">
-              <div class="meta">${formatTanggalWaktu(ag.tanggal)} · ${escapeHTML(ag.lokasi || fullTitle)}</div>
-              <h3>${escapeHTML(ag.nama_kegiatan)}</h3>
-              <p>${escapeHTML(ag.deskripsi)}</p>
-            </article>
-          `).join("")
-        : `<p class="kosong">Belum ada kegiatan terbaru yang dipublikasikan.</p>`;
-
       const beritaPub = state.berita.filter((b) => b.status === "published").slice(0, 6);
       const listBerita = document.getElementById("listBerita");
       listBerita.innerHTML = beritaPub.length
-        ? beritaPub.map((br) => `
-            <article class="card">
-              ${br.gambar ? `<img src="${br.gambar}" alt="${escapeHTML(br.judul)}">` : ""}
-              <div class="meta">${formatTanggal(br.tanggal)}</div>
-              <h3>${escapeHTML(br.judul)}</h3>
-              <p>${escapeHTML(br.ringkasan || br.isi.slice(0, 140))}</p>
-              <button class="btn btn-hijau btn-sm" style="margin-top:0.85rem;" onclick="bukaBerita('${br.id}')">Baca Selengkapnya</button>
-            </article>
-          `).join("")
-        : `<p class="kosong">Belum ada warta atau pengumuman yang dipublikasikan.</p>`;
+        ? beritaPub.map((br) => {
+            const img = gambarInformasi(br);
+            return `
+            <a class="info-card" href="informasi.html?id=${encodeURIComponent(br.id)}">
+              ${img ? `<img src="${img}" alt="${escapeHTML(br.judul)}" loading="lazy">` : ""}
+              ${br.kategori ? `<span class="info-kat">${escapeHTML(br.kategori)}</span>` : ""}
+              ${youtubeId(br.youtube_url) ? `<span class="info-play" aria-label="Ada video">▶</span>` : ""}
+              <div class="info-body">
+                <h3>${escapeHTML(br.judul)}</h3>
+                <div class="tgl">${formatTanggal(br.tanggal)}</div>
+              </div>
+            </a>`;
+          }).join("")
+        : `<p class="kosong">Belum ada informasi yang dipublikasikan.</p>`;
 
       const boxJadwal = document.getElementById("boxJadwal");
       boxJadwal.innerHTML = agendaPub.length
@@ -437,18 +508,6 @@
             </tbody>
           </table></div>`
         : `<p class="kosong">Jadwal kegiatan belum tersedia.</p>`;
-
-      const galeriPub = state.galeri.filter((g) => g.status === "published").slice(0, 8);
-      const listGaleri = document.getElementById("listGaleri");
-      listGaleri.innerHTML = galeriPub.length
-        ? galeriPub.map((gl) => `
-            <article class="card">
-              ${gl.gambar ? `<img src="${gl.gambar}" alt="${escapeHTML(gl.judul)}">` : ""}
-              <h3>${escapeHTML(gl.judul)}</h3>
-              <p class="meta">${escapeHTML(gl.keterangan)}</p>
-            </article>
-          `).join("")
-        : `<p class="kosong">Belum ada foto galeri yang dipublikasikan.</p>`;
 
       const kasPub = state.keuangan.filter((k) => k.status === "published");
       const masuk = kasPub.filter((k) => k.jenis === "pemasukan").reduce((acc, k) => acc + Number(k.nominal || 0), 0);
@@ -480,44 +539,60 @@
       const mapsEmbed = resolveMapsEmbedUrl(p);
       document.getElementById("iframeMaps").src = mapsEmbed;
 
+      const telDigits = String(p.telepon || "").replace(/[^\d+]/g, "");
+      const teleponHtml = p.telepon
+        ? (telDigits ? `<a href="tel:${escapeHTML(telDigits)}">${escapeHTML(p.telepon)}</a>` : escapeHTML(p.telepon))
+        : "-";
+      const emailHtml = p.email
+        ? `<a href="mailto:${escapeHTML(p.email)}">${escapeHTML(p.email)}</a>`
+        : "-";
+
       document.getElementById("boxKontak").innerHTML = `
-        <div class="contact-item">
-          <div class="contact-label">Alamat</div>
-          <div class="contact-value">${escapeHTML(p.alamat || "-")}</div>
+        <div class="ft-item">
+          <div class="ft-icon"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div>
+          <div>
+            <div class="ft-label">Our Address</div>
+            <div class="ft-value">${escapeHTML(p.alamat || "-")}</div>
+          </div>
         </div>
-        <div class="contact-item">
-          <div class="contact-label">Telepon / WhatsApp</div>
-          <div class="contact-value">${escapeHTML(p.telepon || "-")}</div>
+        <div class="ft-item">
+          <div class="ft-icon"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.7-5.2A8.5 8.5 0 1 1 21 11.5z"/><path d="M9 8.5c.3 2.6 2.4 5 5.5 6l1.3-1.4-2-1-.8.7c-.8-.4-1.6-1.2-2-2l.7-.8-1-2z"/></svg></div>
+          <div>
+            <div class="ft-label">Official ${escapeHTML(fullTitle || "Masjid")}</div>
+            <div class="ft-value">${teleponHtml}</div>
+          </div>
         </div>
-        <div class="contact-item">
-          <div class="contact-label">Email</div>
-          <div class="contact-value">${escapeHTML(p.email || "-")}</div>
-        </div>
-        <div style="margin-top:1.05rem;">
-          <a href="${escapeHTML(mapsLink)}" target="_blank" rel="noopener noreferrer" class="btn btn-hijau btn-sm">
-            Buka di Google Maps
-          </a>
+        <div class="ft-item">
+          <div class="ft-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg></div>
+          <div>
+            <div class="ft-label">Mail Us</div>
+            <div class="ft-value">${emailHtml}</div>
+          </div>
         </div>
       `;
 
+      const sm = (typeof SOSMED !== "undefined" && SOSMED) ? SOSMED : {};
+      const sosmedItems = [
+        { nama: "Facebook", url: sm.facebook, svg: '<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/>' },
+        { nama: "Instagram", url: sm.instagram, svg: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.8"/>' },
+        { nama: "Threads", url: sm.threads, svg: '<path d="M19 7.5C17.7 4.5 15.3 3 12 3c-5 0-8 2.5-8 9s3.5 9 8 9 7-3 7-5-1-5-7-5c-2.5 0-3 1.25-3 2.5 0 1.5 1 2.5 2.5 2.5 2.5 0 3.5-1.5 3.5-5s-2-4-3-4-1.5.5-2 1"/>' },
+        { nama: "YouTube", url: sm.youtube, svg: '<rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/>' },
+        { nama: "TikTok", url: sm.tiktok, svg: '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.3 2.5 2 4.2 5 4.5"/>' }
+      ];
+      document.getElementById("boxSosmed").innerHTML = sosmedItems
+        .filter(x => x.url)
+        .map(x => `<a href="${escapeHTML(x.url)}" target="_blank" rel="noopener noreferrer" aria-label="${x.nama}" title="${x.nama}"><svg viewBox="0 0 24 24">${x.svg}</svg></a>`)
+        .join("");
+
+      document.getElementById("footerBrand").innerHTML = p.logo
+        ? `<img class="ft-logo" src="${escapeHTML(p.logo)}" alt="Logo Masjid">`
+        : `<div class="ft-logo-text">${escapeHTML(fullTitle || "Masjid")}</div>`;
       document.getElementById("footerCatatan").textContent = p.catatan_footer || "";
-      document.getElementById("footerHakCipta").textContent = p.hak_cipta_footer;
+      const hakNama = String(p.hak_cipta_footer || "").replace(/^©\s*\d{4}\s*/, "").replace(/\.$/, "") || fullTitle;
+      document.getElementById("footerHakCipta").innerHTML = `© Copyright ${new Date().getFullYear()} <b>${escapeHTML(hakNama)}</b>`;
 
       applyTheme(state.tema);
       applyHeroBanner(p, state.tema);
-    }
-
-    function bukaBerita(id) {
-      const state = loadState();
-      const item = state.berita.find((b) => String(b.id) === String(id));
-      if (!item) return;
-      document.getElementById("modalJudul").textContent = item.judul;
-      document.getElementById("modalTanggal").textContent = formatTanggal(item.tanggal);
-      document.getElementById("modalMediaWrap").innerHTML = item.gambar
-        ? `<img src="${item.gambar}" style="width:100%;max-height:300px;object-fit:cover;border-radius:7px;">`
-        : "";
-      document.getElementById("modalIsi").textContent = item.isi;
-      document.getElementById("modalDetail").classList.add("open");
     }
 
     function lihatBuktiGambar(id) {

@@ -8,7 +8,7 @@ function setupSheets() {
   
   const schemas = {
     Config: ["key", "value_json"],
-    Berita: ["id", "judul", "ringkasan", "isi", "gambar", "status", "tanggal"],
+    Berita: ["id", "judul", "ringkasan", "isi", "gambar", "kategori", "youtube_url", "status", "tanggal"],
     Agenda: ["id", "nama_kegiatan", "deskripsi", "tanggal", "lokasi", "info_terbaru", "status"],
     Galeri: ["id", "judul", "keterangan", "gambar", "status", "tanggal"],
     Keuangan: ["id", "jenis", "tanggal", "kategori", "nominal", "uraian", "lampiran_url", "lampiran_nama", "lampiran_tipe", "status"],
@@ -156,7 +156,7 @@ function doPost(e) {
 
       writeRows(
         ss.getSheetByName("Berita"),
-        ["id", "judul", "ringkasan", "isi", "gambar", "status", "tanggal"],
+        ["id", "judul", "ringkasan", "isi", "gambar", "kategori", "youtube_url", "status", "tanggal"],
         st.berita || []
       );
 

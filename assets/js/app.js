@@ -88,7 +88,7 @@ const defaultState = {
     sub_nama_masjid: "AL-AMIN",
     kicker_hero: "DEWAN KEMAKMURAN MASJID",
     tagline: "Informasi peribadatan, kajian rutin, kegiatan jamaah, dan laporan kas Masjid Darussalam Al-Amin.",
-    sambutan: "Assalamu'alaikum Warahmatullahi Wabarakatuh. Portal ini dikelola oleh pengurus DKM Masjid Darussalam Al-Amin untuk memudahkan jamaah mengakses jadwal kegiatan, warta pengumuman, dokumentasi, serta catatan keuangan kas masjid secara terbuka.",
+    sambutan: "Assalamu'alaikum Warahmatullahi Wabarakatuh. Portal ini dikelola oleh pengurus DKM Masjid Darussalam Al-Amin untuk memudahkan jamaah mengakses jadwal kegiatan, informasi dan pengumuman, dokumentasi, serta catatan keuangan kas masjid secara terbuka.",
     profil_singkat: "Masjid Darussalam Al-Amin melayani ibadah harian dan Jumat, pembinaan kajian keislaman, kegiatan sosial warga, serta pengelolaan dana infaq, sedekah, dan operasional masjid.",
     foto_hero: "",
     foto_background: "",
@@ -100,9 +100,15 @@ const defaultState = {
     maps_link_url: "",
     catatan_footer: "Portal informasi dan pengelolaan administrasi DKM Masjid Darussalam Al-Amin.",
     hak_cipta_footer: "© 2026 DKM Masjid Darussalam Al-Amin.",
+    bank_nama: "BRI",
+    bank_rekening: "080808079778",
+    bank_atas_nama: "MASJID DARUSSALAM",
+    qris_gambar: "",
+    zis_background: "",
     admin_user: "admin",
     admin_pass: "darussalam2026"
   },
+  zis: [],
   berita: [],
   agenda: [],
   galeri: [],
@@ -148,6 +154,7 @@ function normalizeState(parsed) {
   return {
     tema: { ...defaultState.tema, ...(parsed.tema || {}) },
     profil: { ...defaultState.profil, ...(parsed.profil || {}) },
+    zis: Array.isArray(parsed.zis) ? parsed.zis : [],
     berita: Array.isArray(parsed.berita) ? parsed.berita : [],
     agenda: Array.isArray(parsed.agenda) ? parsed.agenda : [],
     galeri: Array.isArray(parsed.galeri) ? parsed.galeri : [],
@@ -187,13 +194,16 @@ async function fetchAllFromSupabase() {
     updateSyncBadge("syncing", "Memuat PostgreSQL...");
     const headers = sbHeaders(creds);
 
-    const [resCfg, resBerita, resAgenda, resGaleri, resKeu, resLogs] = await Promise.all([
+    // Data ZIS (nama, WA, bukti) hanya dimuat di dashboard admin, bukan di halaman publik
+    const muatZis = !!document.getElementById("pane-zis");
+    const [resCfg, resBerita, resAgenda, resGaleri, resKeu, resLogs, resZis] = await Promise.all([
       fetch(`${creds.url}/rest/v1/pengaturan_masjid?id=eq.1&select=*`, { headers, cache: "no-store" }),
       fetch(`${creds.url}/rest/v1/berita?select=*&order=tanggal.desc`, { headers, cache: "no-store" }),
       fetch(`${creds.url}/rest/v1/agenda?select=*&order=tanggal.asc`, { headers, cache: "no-store" }),
       fetch(`${creds.url}/rest/v1/galeri?select=*&order=tanggal.desc`, { headers, cache: "no-store" }),
       fetch(`${creds.url}/rest/v1/keuangan?select=*&order=tanggal.desc`, { headers, cache: "no-store" }),
-      fetch(`${creds.url}/rest/v1/logs?select=*&order=created_at.desc&limit=25`, { headers, cache: "no-store" })
+      fetch(`${creds.url}/rest/v1/logs?select=*&order=created_at.desc&limit=25`, { headers, cache: "no-store" }),
+      muatZis ? fetch(`${creds.url}/rest/v1/zis?select=*&order=tanggal.desc`, { headers, cache: "no-store" }) : Promise.resolve(null)
     ]);
 
     if (!resCfg.ok || !resBerita.ok || !resAgenda.ok || !resGaleri.ok || !resKeu.ok) {
@@ -208,6 +218,7 @@ async function fetchAllFromSupabase() {
       resKeu.json(),
       resLogs.ok ? resLogs.json() : Promise.resolve([])
     ]);
+    const zisRows = muatZis && resZis && resZis.ok ? await resZis.json() : null;
 
     const current = loadState();
     const rowCfg = Array.isArray(cfgRows) && cfgRows.length > 0 ? cfgRows[0] : null;
@@ -219,6 +230,7 @@ async function fetchAllFromSupabase() {
       agenda: agenda || [],
       galeri: galeri || [],
       keuangan: (keuangan || []).map((k) => ({ ...k, nominal: Number(k.nominal || 0) })),
+      zis: zisRows ? zisRows.map((z) => ({ ...z, nominal: Number(z.nominal || 0) })) : current.zis,
       logs: logs || []
     });
 
@@ -303,6 +315,7 @@ async function pushFullLocalToSupabase(state) {
     for (const a of state.agenda) await sbUpsertRow("agenda", a);
     for (const g of state.galeri) await sbUpsertRow("galeri", g);
     for (const k of state.keuangan) await sbUpsertRow("keuangan", k);
+    for (const z of (state.zis || [])) await sbUpsertRow("zis", z);
     for (const l of state.logs.slice(0, 15)) {
       await sbUpsertRow("logs", {
         id: String(l.id),
@@ -665,4 +678,26 @@ async function updateAdminCredentials(oldPassword, newUsername, newPassword) {
   await sbUpsertSettings(st.tema, st.profil);
   await recordLog(st, "Ubah Akun", "Pengaturan", `Username diperbarui menjadi "${st.profil.admin_user}"`);
   return true;
+}
+
+
+// ===== Helper Informasi: kategori & YouTube =====
+const KATEGORI_INFORMASI = ["Pengumuman", "Kegiatan", "Kajian", "Laporan", "Lainnya"];
+
+function youtubeId(url) {
+  if (!url) return "";
+  const m = String(url).trim().match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/))([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : "";
+}
+
+function youtubeEmbedHTML(url) {
+  const id = youtubeId(url);
+  if (!id) return "";
+  return `<div class="yt-wrap"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="Video YouTube" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
+}
+
+function gambarInformasi(item) {
+  if (item.gambar) return item.gambar;
+  const id = youtubeId(item.youtube_url);
+  return id ? `https://img.youtube.com/vi/${id}/hqdefault.jpg` : "";
 }

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Informasi - Masjid Darussalam Al-Amin</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <a class="brand" href="index.html" id="brandLink">
+        <span class="brand-icon" id="brandIcon">DA</span>
+        <span class="brand-text">
+          <span class="brand-title" id="navNamaMasjid">MASJID DARUSSALAM</span>
+          <span class="brand-sub" id="navSubMasjid">AL-AMIN</span>
+        </span>
+      </a>
+      <button class="hamburger" id="btnMenu" aria-label="Buka Menu Navigasi">
+        <span></span><span></span><span></span>
+      </button>
+      <nav id="navUtama">
+        <a href="index.html#beranda">Beranda</a>
+        <a href="index.html#profil">Profil</a>
+        <a href="index.html#berita">Informasi</a>
+        <a href="https://zakat-darussalam.vercel.app" target="_blank" rel="noopener noreferrer">ZIS</a>
+        <a href="index.html#jadwal">Jadwal</a>
+        <a href="index.html#keuangan">Keuangan</a>
+        <a href="index.html#kontak">Lokasi &amp; Kontak</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <section class="detail-banner">
+      <h1 id="bannerJudul">Informasi</h1>
+      <div class="crumb">
+        <a href="index.html">Beranda</a><span class="sep">›</span><a href="index.html#berita">Informasi</a><span class="sep">›</span><span class="now" id="crumbJudul"></span>
+      </div>
+    </section>
+
+    <main class="detail-wrap" id="detail"></main>
+  </div>
+
+  <footer id="footer">
+    <div class="container" style="padding-top:2.25rem;padding-bottom:2.25rem;">
+      <p id="footerCatatan" style="margin-bottom:0.65rem;opacity:0.92;max-width:760px;"></p>
+      <div class="footer-bottom">
+        <p id="footerHakCipta" style="font-size:0.84rem;opacity:0.78;"></p>
+        <a href="login.html" class="admin-secret-link" title="Akses Pengurus">DKM</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    document.getElementById("btnMenu").addEventListener("click", () => document.getElementById("navUtama").classList.toggle("aktif"));
+
+    const idInfo = new URLSearchParams(location.search).get("id");
+
+    // Baris pendek tanpa titik di akhir dianggap subjudul
+    function renderIsi(teks) {
+      return String(teks || "").split(/\n\s*\n|\n/).map((x) => x.trim()).filter(Boolean).map((baris) => {
+        const subjudul = baris.length <= 70 && !/[.!?:,;]$/.test(baris);
+        return subjudul ? `<h4>${escapeHTML(baris)}</h4>` : `<p>${escapeHTML(baris)}</p>`;
+      }).join("");
+    }
+
+    function render() {
+      const state = loadState();
+      const p = state.profil;
+      applyTheme(state.tema);
+      applyBackgroundPhoto(p.foto_background);
+
+      document.getElementById("navNamaMasjid").textContent = p.nama_masjid || "MASJID DARUSSALAM";
+      document.getElementById("navSubMasjid").textContent = p.sub_nama_masjid || "AL-AMIN";
+      if (p.logo) document.getElementById("brandIcon").outerHTML = `<img src="${p.logo}" alt="Logo Masjid" id="brandIcon">`;
+      document.getElementById("footerCatatan").textContent = p.catatan_footer || "";
+      document.getElementById("footerHakCipta").textContent = p.hak_cipta_footer || "";
+
+      const item = state.berita.find((b) => String(b.id) === String(idInfo) && b.status === "published");
+      const box = document.getElementById("detail");
+      if (!item) {
+        document.getElementById("bannerJudul").textContent = "Informasi";
+        box.innerHTML = `<p class="kosong">Informasi tidak ditemukan.</p><p style="margin-top:1rem;"><a class="btn btn-hijau" href="index.html#berita">Kembali ke Informasi</a></p>`;
+        return;
+      }
+      document.title = item.judul + " - " + (p.nama_masjid || "Masjid");
+      document.getElementById("bannerJudul").textContent = item.judul;
+      document.getElementById("crumbJudul").textContent = item.judul.length > 50 ? item.judul.slice(0, 50) + "…" : item.judul;
+
+      box.innerHTML = `
+        ${item.kategori ? `<span class="detail-pill">${escapeHTML(item.kategori)}</span>` : ""}
+        <h2 class="detail-title">${escapeHTML(item.judul)}</h2>
+        ${item.ringkasan ? `<p class="detail-ringkasan">${escapeHTML(item.ringkasan)}</p>` : ""}
+        <div class="detail-meta">dipublish oleh Admin pada ${formatTanggal(item.tanggal)}</div>
+        ${item.gambar ? `<img class="detail-img" src="${item.gambar}" alt="${escapeHTML(item.judul)}">` : ""}
+        ${youtubeEmbedHTML(item.youtube_url)}
+        <div class="detail-isi">${renderIsi(item.isi)}</div>
+        <p style="margin-top:2rem;"><a class="btn btn-hijau" href="index.html#berita">Kembali ke Informasi</a></p>
+      `;
+    }
+
+    render();
+    fetchAllFromSupabase().then((remote) => { if (remote) render(); });
+  </script>
+</body>
+</html>
