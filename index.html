@@ -183,15 +183,20 @@
     .ev-arrow.prev { left: -14px; } .ev-arrow.next { right: -14px; }
     @media (max-width: 700px) { .ev-arrow { display: none; } }
 
-    /* Kartu besar, rapi, dan rata tengah saat menu Jadwal dibuka */
+    /* Kartu 3 kolom ke samping saat menu Jadwal dibuka */
     body[data-hal="jadwal"] .ev-scroll {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       gap: 1.25rem;
       overflow: visible;
     }
-    body[data-hal="jadwal"] .ev-item { flex: 0 1 245px; width: 100%; max-width: 275px; background: #fff; padding: 0.65rem; border-radius: 10px; border: 1px solid var(--garis); }
+    @media (max-width: 768px) {
+      body[data-hal="jadwal"] .ev-scroll {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.6rem;
+      }
+    }
+    body[data-hal="jadwal"] .ev-item { width: 100%; max-width: none; background: #fff; padding: 0.65rem; border-radius: 10px; border: 1px solid var(--garis); }
     body[data-hal="jadwal"] .ev-card { border-radius: 7px; background: #1e293b; }
     body[data-hal="jadwal"] .ev-info h3 { font-size: 0.94rem; }
     body[data-hal="jadwal"] .ev-info .ev-tgl { font-size: 0.78rem; }
@@ -214,9 +219,8 @@
     }
     .fpill:hover { border-color: var(--hijau-tua); }
     .fpill.on { background: var(--hijau-tua); border-color: var(--hijau-tua); color: #fff; }
-    .prog-grid { display: grid; grid-template-columns: 1fr; gap: 1.4rem; }
-    @media (min-width: 640px) { .prog-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (min-width: 980px) { .prog-grid { grid-template-columns: repeat(3, 1fr); } }
+    .prog-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
+    @media (max-width: 768px) { .prog-grid { grid-template-columns: repeat(3, 1fr); gap: 0.6rem; } }
     .prog-card {
       display: flex;
       flex-direction: column;
