@@ -165,7 +165,7 @@
       <div class="tab-bar" role="tablist">
         <button type="button" class="tab-btn active" data-tab="ringkasan" onclick="pindahTab('ringkasan')">Ringkasan</button>
         <button type="button" class="tab-btn" data-tab="tema" onclick="pindahTab('tema')">Edit Tema &amp; Banner</button>
-        <button type="button" class="tab-btn" data-tab="keuangan" onclick="pindahTab('keuangan')">Keuangan</button>
+        <button type="button" class="tab-btn" data-tab="keuangan" onclick="pindahTab('keuangan')">Laporan</button>
         <button type="button" class="tab-btn" data-tab="berita" onclick="pindahTab('berita')">Informasi</button>
         <a class="tab-btn" href="https://zakat-darussalam.vercel.app" target="_blank" rel="noopener noreferrer" id="tabBtnZis">ZIS</a>
         <button type="button" class="tab-btn" data-tab="agenda" onclick="pindahTab('agenda')">Agenda</button>
@@ -180,7 +180,8 @@
           <div class="stat-card" style="display:none;"><div class="stat-label">Galeri</div><div class="stat-val" id="statGaleri">0</div></div>
           <div class="stat-card"><div class="stat-label">Penerimaan</div><div class="stat-val" id="statMasuk">Rp 0</div></div>
           <div class="stat-card"><div class="stat-label">Pengeluaran</div><div class="stat-val" id="statKeluar">Rp 0</div></div>
-          <div class="stat-card highlight"><div class="stat-label">Saldo Kas</div><div class="stat-val" id="statSaldo">Rp 0</div></div>
+          <div class="stat-card highlight"><div class="stat-label">Saldo Kas Saat Ini</div><div class="stat-val" id="statSaldo">Rp 0</div></div>
+          <div class="stat-card highlight"><div class="stat-label">Saldo Dana Yatim Saat Ini</div><div class="stat-val" id="statSaldoYatim">Rp 0</div></div>
         </section>
 
         <section class="two-col">
@@ -239,6 +240,14 @@
               <div class="field">
                 <label for="tBannerText">Warna Teks Banner</label>
                 <input type="color" id="tBannerText" value="#ffffff">
+              </div>
+            </div>
+
+            <div class="sub-sec-title">Warna Latar Agenda &amp; Footer</div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="tLatarGelap">Warna Latar Agenda, Alamat &amp; Footer</label>
+                <input type="color" id="tLatarGelap" value="#1b2536">
               </div>
             </div>
 
@@ -306,10 +315,13 @@
         <section class="panel">
           <div class="panel-head">
             <div>
-              <h2>Keuangan &amp; Lampiran (PDF / Gambar)</h2>
-              <p class="meta" style="margin-top:0.2rem;">Pencatatan kas masuk, kas keluar, dan lampiran bukti transaksi.</p>
+              <h2>Laporan Keuangan &amp; Dokumen (PDF / Foto)</h2>
+              <p class="meta" style="margin-top:0.2rem;">Unggah PDF atau foto laporan, tabelnya dibuat otomatis. Jamaah bisa melihat dokumen dan tabelnya di halaman Laporan.</p>
             </div>
-            <button class="btn btn-hijau btn-sm" onclick="bukaFormKeuangan()">+ Tambah Transaksi</button>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <button class="btn btn-emas btn-sm" onclick="bukaImporLaporan()">Impor dari PDF / Foto</button>
+              <button class="btn btn-hijau btn-sm" onclick="bukaFormKeuangan()">+ Tambah Transaksi</button>
+            </div>
           </div>
           <div class="table-wrap">
             <table>
@@ -433,7 +445,8 @@
   </div>
 
   <script src="assets/config.js"></script>
-  <script src="assets/js/app.js?v=20261205-2"></script>
+  <script src="assets/js/app.js?v=20261207-4"></script>
+  <script src="assets/js/laporan-ocr.js?v=20261207-4"></script>
   <script>
     if (localStorage.getItem(SESSION_KEY) !== "1") {
       window.location.href = "login.html";
@@ -517,13 +530,14 @@
       document.getElementById("tBannerEnd").value = pr.banner_end;
       document.getElementById("tBannerAccent").value = pr.banner_accent;
       document.getElementById("tBannerText").value = pr.banner_text;
+      if (pr.latar_gelap) document.getElementById("tLatarGelap").value = pr.latar_gelap;
       renderPresetCards();
       updateBannerPreviewFromInputs();
     }
 
     function renderEditorTema() {
       const t = loadState().tema;
-      selectedPresetKey = t.preset || "zamrud_emas";
+      selectedPresetKey = t.preset || "navy_oranye";
       document.getElementById("tPrimary").value = t.primary || "#0c3525";
       document.getElementById("tSecondary").value = t.secondary || "#15523a";
       document.getElementById("tAccent").value = t.accent || "#b88b1e";
@@ -535,6 +549,7 @@
       document.getElementById("tBannerEnd").value = t.banner_end || "#17523b";
       document.getElementById("tBannerAccent").value = t.banner_accent || "#d4a632";
       document.getElementById("tBannerText").value = t.banner_text || "#ffffff";
+      document.getElementById("tLatarGelap").value = t.latar_gelap || "#1b2536";
       document.getElementById("tRadius").value = String(t.radius || "10");
       document.getElementById("tFontScale").value = String(t.font_scale || "100");
       renderPresetCards();
@@ -573,6 +588,7 @@
         banner_end: document.getElementById("tBannerEnd").value,
         banner_accent: document.getElementById("tBannerAccent").value,
         banner_text: document.getElementById("tBannerText").value,
+        latar_gelap: document.getElementById("tLatarGelap").value,
         radius: document.getElementById("tRadius").value,
         font_scale: document.getElementById("tFontScale").value
       };
@@ -590,6 +606,8 @@
 
     function tutupModal() {
       document.getElementById("modalForm").classList.remove("open");
+      const kotak = document.querySelector("#modalForm .modal-box");
+      if (kotak) kotak.style.maxWidth = "";
     }
 
     function gambarGrafikKeuangan(keuanganList) {
@@ -680,9 +698,15 @@
 
       const masuk = state.keuangan.filter((k) => k.jenis === "pemasukan").reduce((a, b) => a + Number(b.nominal || 0), 0);
       const keluar = state.keuangan.filter((k) => k.jenis === "pengeluaran").reduce((a, b) => a + Number(b.nominal || 0), 0);
+      const saldoKasSaatIni = state.profil.saldo_kas_saat_ini !== undefined && state.profil.saldo_kas_saat_ini !== "" && Number(state.profil.saldo_kas_saat_ini) > 0
+        ? Number(state.profil.saldo_kas_saat_ini)
+        : (Number(state.profil.saldo_kas_awal || 0) + masuk - keluar);
+      const saldoYatimSaatIni = Number(state.profil.saldo_yatim_saat_ini || 0);
       document.getElementById("statMasuk").textContent = formatRupiah(masuk);
       document.getElementById("statKeluar").textContent = formatRupiah(keluar);
-      document.getElementById("statSaldo").textContent = formatRupiah(masuk - keluar);
+      document.getElementById("statSaldo").textContent = formatRupiah(saldoKasSaatIni);
+      const elYatim = document.getElementById("statSaldoYatim");
+      if (elYatim) elYatim.textContent = formatRupiah(saldoYatimSaatIni);
 
       gambarGrafikKeuangan(state.keuangan);
 
@@ -974,6 +998,10 @@
             bank_nama: document.getElementById("pBank").value.trim(),
             bank_rekening: document.getElementById("pRek").value.trim(),
             bank_atas_nama: document.getElementById("pRekNama").value.trim(),
+            saldo_kas_awal: Number(st.profil.saldo_kas_awal || 0),
+            saldo_kas_saat_ini: Number(st.profil.saldo_kas_saat_ini || 0),
+            saldo_yatim_saat_ini: Number(st.profil.saldo_yatim_saat_ini || 0),
+            saldo_updated_at: st.profil.saldo_updated_at || "",
             catatan_footer: document.getElementById("pFooterCatatan").value.trim(),
             hak_cipta_footer: document.getElementById("pFooterHak").value.trim(),
             admin_user: st.profil.admin_user || "admin",
@@ -1342,6 +1370,219 @@
         }
       });
     }
+
+    // =====================================================================
+    // IMPOR LAPORAN DARI PDF / FOTO -> TABEL OTOMATIS
+    // =====================================================================
+    let imporBaris = [];
+    function rpFmt(n) { return "Rp " + Number(n || 0).toLocaleString("id-ID"); }
+
+    function bukaImporLaporan() {
+      document.getElementById("modalFormTitle").textContent = "Impor Laporan dari PDF / Foto";
+      document.querySelector("#modalForm .modal-box").style.maxWidth = "1000px";
+      imporBaris = [];
+      document.getElementById("modalFormBody").innerHTML = `
+        <div id="imporLangkah1">
+          <div class="field">
+            <label>File laporan keuangan (PDF atau foto)</label>
+            <input type="file" id="imporFile" accept="application/pdf,image/*">
+            <small>PDF yang berisi teks dibaca langsung (paling akurat). Foto atau PDF hasil scan dibaca dengan OCR, jadi pastikan fotonya tegak, terang, dan tidak buram.</small>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Jenis bawaan jika tidak terdeteksi</label>
+              <select id="imporJenis"><option value="pemasukan">Penerimaan</option><option value="pengeluaran">Pengeluaran</option></select>
+            </div>
+            <div class="field"><label>Lampirkan file asli untuk dilihat jamaah</label>
+              <select id="imporLampir"><option value="1">Ya, jamaah bisa melihat PDF / foto</option><option value="0">Tidak</option></select>
+            </div>
+          </div>
+          <div id="imporStatus" class="meta" style="margin:0.6rem 0;"></div>
+          <div style="display:flex;gap:0.6rem;margin-top:0.8rem;">
+            <button type="button" class="btn btn-hijau" id="btnBacaLaporan">Baca &amp; Buat Tabel</button>
+            <button type="button" class="btn btn-draft" onclick="tutupModal()">Batal</button>
+          </div>
+        </div>
+        <div id="imporLangkah2" style="display:none;"></div>`;
+      document.getElementById("modalForm").classList.add("open");
+
+      document.getElementById("btnBacaLaporan").addEventListener("click", async () => {
+        const input = document.getElementById("imporFile");
+        const file = input.files && input.files[0];
+        const status = document.getElementById("imporStatus");
+        if (!file) { status.textContent = "Pilih file PDF atau foto dulu."; return; }
+        const btn = document.getElementById("btnBacaLaporan");
+        imporLampirDipilih = document.getElementById("imporLampir").value === "1";
+        btn.disabled = true;
+        try {
+          const hasil = await LaporanOCR.bacaFileLaporan(file, (teks, frac) => {
+            status.textContent = teks + (typeof frac === "number" && frac > 0 ? " " + Math.round(frac * 100) + "%" : "");
+          });
+          imporBaris = LaporanOCR.uraiLaporan(hasil.teks, { jenisBawaan: document.getElementById("imporJenis").value });
+          tampilkanPratinjauImpor(hasil, file);
+        } catch (err) {
+          status.innerHTML = `<span style="color:var(--merah);">Gagal membaca file: ${escapeHTML(err.message)}</span>`;
+          btn.disabled = false;
+        }
+      });
+    }
+
+    function tampilkanPratinjauImpor(hasil, file) {
+      document.getElementById("imporLangkah1").style.display = "none";
+      const box = document.getElementById("imporLangkah2");
+      box.style.display = "block";
+      const metode = hasil.metode === "ocr" ? "OCR (dibaca dari gambar, mungkin ada salah baca)" : "teks PDF (akurat)";
+      const rs = imporBaris.ringkasanSaldo || {};
+      const stNow = loadState();
+      const saldoAwalDef = rs.saldoKasLalu !== null && rs.saldoKasLalu !== undefined ? rs.saldoKasLalu : Number(stNow.profil.saldo_kas_saat_ini || 0);
+      const saldoAkhirDef = rs.saldoKasAkhir !== null && rs.saldoKasAkhir !== undefined ? rs.saldoKasAkhir : saldoAwalDef;
+      const saldoYatimDef = rs.danaYatim !== null && rs.danaYatim !== undefined ? rs.danaYatim : Number(stNow.profil.saldo_yatim_saat_ini || 0);
+      box.innerHTML = `
+        <div style="background:#eef6ff;color:#1e3a8a;padding:0.65rem 0.8rem;border-radius:7px;font-size:0.84rem;margin-bottom:0.8rem;">
+          Metode baca: <strong>${metode}</strong>. <strong>Periksa dan perbaiki tabel serta saldo akhir di bawah</strong> sebelum disimpan. Baris berlatar kuning perlu dicek.
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th style="width:34px;">Pakai</th><th>Tanggal</th><th>Jenis</th><th>Kategori</th><th>Uraian</th><th>Nominal (Rp)</th><th></th></tr></thead>
+          <tbody id="imporTbody"></tbody>
+        </table></div>
+        <div id="imporRingkas" class="meta" style="margin:0.7rem 0;font-weight:700;"></div>
+        <div class="form-grid" style="background:#f8fafc;padding:0.75rem;border-radius:8px;border:1px solid var(--garis);margin-bottom:0.8rem;">
+          <div class="field" style="margin-bottom:0;">
+            <label>Saldo Kas Minggu Lalu (Rp)</label>
+            <input type="number" id="imporSaldoAwal" min="0" value="${saldoAwalDef}">
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>Saldo Kas Saat Ini / Akhir (Rp)</label>
+            <input type="number" id="imporSaldoAkhir" min="0" value="${saldoAkhirDef}">
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>Saldo Dana Yatim Saat Ini (Rp)</label>
+            <input type="number" id="imporSaldoYatim" min="0" value="${saldoYatimDef}">
+          </div>
+        </div>
+        <details style="margin-bottom:0.8rem;"><summary class="meta" style="cursor:pointer;">Lihat teks mentah hasil bacaan</summary>
+          <textarea id="imporMentah" style="width:100%;height:140px;margin-top:0.4rem;font-size:0.78rem;" readonly></textarea>
+        </details>
+        <div class="form-grid">
+          <div class="field"><label>Status saat disimpan</label>
+            <select id="imporStatusSimpan"><option value="published">Terbitkan ke jamaah</option><option value="draft">Simpan sebagai draft</option></select>
+          </div>
+        </div>
+        <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:0.8rem;">
+          <button type="button" class="btn btn-hijau" id="btnSimpanImpor">Simpan ke Laporan</button>
+          <button type="button" class="btn btn-draft" id="btnBarisBaru">+ Tambah Baris</button>
+          <button type="button" class="btn btn-draft" onclick="bukaImporLaporan()">Ulangi dengan file lain</button>
+        </div>`;
+      const elAwalInp = document.getElementById("imporSaldoAwal");
+      if (elAwalInp) elAwalInp.addEventListener("input", ringkasImpor);
+      document.getElementById("imporMentah").value = hasil.teks || "";
+      if (!imporBaris.length) {
+        box.insertAdjacentHTML("afterbegin", `<div style="background:#fff3cd;color:#7a5200;padding:0.65rem 0.8rem;border-radius:7px;font-size:0.84rem;margin-bottom:0.8rem;">Tidak ada baris transaksi yang terbaca. Cek teks mentah di bawah, atau tambahkan baris secara manual.</div>`);
+      }
+      imporBaris.forEach((b) => { b.pakai = true; });
+      gambarBarisImpor();
+
+      document.getElementById("btnBarisBaru").addEventListener("click", () => {
+        imporBaris.push({ pakai: true, tanggal: new Date().toISOString().slice(0, 10), jenis: "pemasukan", kategori: "Umum", uraian: "", nominal: 0, periksa: "baris manual" });
+        gambarBarisImpor();
+      });
+      document.getElementById("btnSimpanImpor").addEventListener("click", () => simpanImporLaporan(file));
+    }
+
+    function gambarBarisImpor() {
+      const tb = document.getElementById("imporTbody");
+      tb.innerHTML = imporBaris.map((b, i) => `
+        <tr style="${b.periksa ? "background:#fff8e1;" : ""}" title="${escapeHTML(b.periksa || "")}">
+          <td><input type="checkbox" data-i="${i}" data-f="pakai" ${b.pakai ? "checked" : ""}></td>
+          <td><input type="date" data-i="${i}" data-f="tanggal" value="${escapeHTML(b.tanggal)}" style="min-width:118px;"></td>
+          <td><select data-i="${i}" data-f="jenis"><option value="pemasukan" ${b.jenis === "pemasukan" ? "selected" : ""}>Penerimaan</option><option value="pengeluaran" ${b.jenis === "pengeluaran" ? "selected" : ""}>Pengeluaran</option></select></td>
+          <td><input type="text" data-i="${i}" data-f="kategori" value="${escapeHTML(b.kategori)}" style="min-width:90px;width:100%;"></td>
+          <td><input type="text" data-i="${i}" data-f="uraian" value="${escapeHTML(b.uraian)}" style="min-width:140px;width:100%;"></td>
+          <td><input type="number" min="0" data-i="${i}" data-f="nominal" value="${Number(b.nominal || 0)}" style="width:105px;"></td>
+          <td><button type="button" class="btn btn-hapus btn-sm" data-hapus="${i}">Hapus</button></td>
+        </tr>`).join("") || `<tr><td colspan="7">Belum ada baris.</td></tr>`;
+      tb.querySelectorAll("[data-f]").forEach((el) => {
+        const ubah = () => {
+          const b = imporBaris[Number(el.dataset.i)];
+          const f = el.dataset.f;
+          b[f] = f === "pakai" ? el.checked : (f === "nominal" ? Number(el.value || 0) : el.value);
+          ringkasImpor();
+        };
+        el.addEventListener("input", ubah);
+        el.addEventListener("change", ubah);
+      });
+      tb.querySelectorAll("[data-hapus]").forEach((el) => el.addEventListener("click", () => {
+        imporBaris.splice(Number(el.dataset.hapus), 1);
+        gambarBarisImpor();
+      }));
+      ringkasImpor();
+    }
+
+    function ringkasImpor() {
+      const pakai = imporBaris.filter((b) => b.pakai);
+      const masuk = pakai.filter((b) => b.jenis === "pemasukan").reduce((a, b) => a + Number(b.nominal || 0), 0);
+      const keluar = pakai.filter((b) => b.jenis === "pengeluaran").reduce((a, b) => a + Number(b.nominal || 0), 0);
+      const el = document.getElementById("imporRingkas");
+      if (el) el.textContent = `${pakai.length} baris dipakai | Penerimaan ${rpFmt(masuk)} | Pengeluaran ${rpFmt(keluar)} | Selisih ${rpFmt(masuk - keluar)}`;
+      const elAwal = document.getElementById("imporSaldoAwal");
+      const elAkhir = document.getElementById("imporSaldoAkhir");
+      if (elAwal && elAkhir) {
+        elAkhir.value = Number(elAwal.value || 0) + masuk - keluar;
+      }
+    }
+
+    async function simpanImporLaporan(file) {
+      const pakai = imporBaris.filter((b) => b.pakai && Number(b.nominal) > 0 && b.tanggal && String(b.uraian).trim());
+      if (!pakai.length) { alert("Tidak ada baris valid. Pastikan tanggal, uraian, dan nominal terisi."); return; }
+      const btn = document.getElementById("btnSimpanImpor");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+      try {
+        const st = loadState();
+        const status = document.getElementById("imporStatusSimpan").value;
+        let lampiran = { dataUrl: "", name: "", type: "" };
+        if (imporLampirDipilih) {
+          const tmp = { files: [file] };
+          const up = await uploadMediaFile(tmp, "keuangan");
+          if (up && up.dataUrl) lampiran = up;
+        }
+        const dasar = Date.now() * 100;
+        const baru = pakai.map((b, i) => ({
+          id: String(dasar + i),
+          jenis: b.jenis,
+          tanggal: b.tanggal,
+          kategori: String(b.kategori || "Umum").trim() || "Umum",
+          nominal: Number(b.nominal),
+          uraian: String(b.uraian).trim(),
+          lampiran_url: lampiran.dataUrl,
+          lampiran_nama: lampiran.name,
+          lampiran_tipe: lampiran.type,
+          status
+        }));
+        baru.slice().reverse().forEach((r) => st.keuangan.unshift(r));
+        const sAwal = Number(document.getElementById("imporSaldoAwal")?.value || 0);
+        const sAkhir = Number(document.getElementById("imporSaldoAkhir")?.value || 0);
+        const sYatim = Number(document.getElementById("imporSaldoYatim")?.value || 0);
+        st.profil = {
+          ...st.profil,
+          saldo_kas_awal: sAwal,
+          saldo_kas_saat_ini: sAkhir,
+          saldo_yatim_saat_ini: sYatim,
+          saldo_updated_at: pakai[0]?.tanggal || new Date().toISOString().slice(0, 10)
+        };
+        saveLocalCache(st);
+        await sbUpsertSettings(st.tema, st.profil);
+        for (const r of baru) await sbUpsertRow("keuangan", r);
+        await recordLog(st, `Impor (${status})`, "Laporan", `${pakai.length} transaksi dari ${file.name} (Saldo Kas: ${rpFmt(sAkhir)}, Yatim: ${rpFmt(sYatim)})`);
+        tutupModal();
+        renderDashboard();
+        alert(`${pakai.length} transaksi berhasil disimpan ke Laporan.`);
+      } catch (err) {
+        alert("Gagal menyimpan: " + err.message);
+        btn.disabled = false;
+        btn.textContent = "Simpan ke Laporan";
+      }
+    }
+    let imporLampirDipilih = true;
 
     document.getElementById("btnBukaDatabase").addEventListener("click", () => {
       const creds = getSupabaseCreds();

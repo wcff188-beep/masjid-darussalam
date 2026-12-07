@@ -6,172 +6,293 @@
   <title>Masjid Darussalam Al-Amin</title>
   <link rel="stylesheet" href="assets/css/style.css" />
   <style>
+    /* ===== Top bar & Navigasi Utama ===== */
+    .topbar { background: var(--latar-gelap); color: #fff; }
+    .topbar-in { max-width: 1180px; margin: 0 auto; padding: 0.5rem 1.25rem; text-align: right; font-weight: 700; font-style: italic; font-size: 0.95rem; letter-spacing: 0.01em; min-height: 2.3rem; color: #f1f5f9; }
+    .topbar-in:empty { display: none; }
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid var(--garis);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+    }
+    .nav-wrap { padding: 0.85rem 1.25rem; }
+    nav { gap: 1.5rem; }
+    nav a.ni {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: var(--hijau-tua);
+      font-size: 0.93rem;
+      font-weight: 600;
+      padding: 0.35rem 0;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    nav a.ni svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+    nav a.ni:hover { color: #0891b2; }
+    nav a.nav-aktif {
+      color: #0891b2 !important;
+      border-bottom-color: #0891b2;
+    }
+    nav a.nav-btn {
+      background: #0891b2;
+      color: #fff;
+      padding: 0.62rem 1.3rem;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: background-color 0.15s ease;
+    }
+    nav a.nav-btn:hover { background: #0e7490; color: #fff; }
+
+    /* ===== Hero Full Background Foto + Overlay Transparan + Teks Kiri ===== */
     .hero {
       position: relative;
-      min-height: 76vh;
+      background: var(--latar-gelap);
+      color: var(--banner-teks);
       display: flex;
       align-items: center;
-      background: linear-gradient(135deg, var(--banner-mulai) 0%, var(--banner-tengah) 55%, var(--banner-akhir) 100%);
+      min-height: 460px;
+      overflow: hidden;
+    }
+    .hero-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       background-size: cover;
       background-position: center;
-      color: var(--banner-teks);
-      border-bottom: 3px solid var(--emas);
+      z-index: 1;
     }
-
-    .hero-inner {
-      width: 100%;
+    .hero-photo::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(6, 33, 80, 0.88) 0%, rgba(12, 31, 69, 0.72) 55%, rgba(6, 33, 80, 0.55) 100%);
+      pointer-events: none;
+    }
+    .hero-text {
+      position: relative;
+      z-index: 2;
       max-width: 1180px;
+      width: 100%;
       margin: 0 auto;
       padding: 4rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      background: transparent;
+    }
+    #heroSubMasjid { white-space: nowrap; }
+    .hero-kicker { font-size: 0.9rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.92; margin-bottom: 0.5rem; }
+    .hero-kicker:empty { display: none; }
+    .hero-title { font-family: var(--font-utama); font-size: clamp(1.95rem, 3.8vw, 3.1rem); font-weight: 800; line-height: 1.18; color: #ffffff; }
+    .hero-desc { font-size: 1.06rem; line-height: 1.72; color: #f1f5f9; opacity: 0.94; margin-top: 0.95rem; max-width: 600px; font-weight: 400; }
+    .hero-btn {
+      align-self: flex-start;
+      margin-top: 1.65rem;
+      padding: 0.72rem 1.6rem;
+      border-radius: 6px;
+      background: var(--banner-aksen);
+      color: #fff;
+      font-size: 0.94rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: filter 0.15s ease;
+    }
+    .hero-btn:hover { filter: brightness(1.06); }
+    .hero.no-photo .hero-photo { display: none; }
+    @media (min-width: 900px) {
+      .hero { min-height: 510px; }
+      .hero-text { padding: 4.5rem 1.25rem; }
     }
 
-    .hero-content { max-width: 720px; }
-
-    .hero-kicker {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--banner-teks);
-      opacity: 0.9;
-      margin-bottom: 0.7rem;
+    /* ===== Page Banner (Sub-halaman saat menu diklik) ===== */
+    .page-sec { display: none; }
+    .page-sec.tampil { display: block; min-height: 55vh; }
+    .page-banner {
+      display: none;
+      background: var(--latar-gelap);
+      text-align: center;
+      padding: 3.1rem 1.25rem 2.9rem;
+      border-bottom: 3px solid var(--emas);
     }
+    .page-banner.tampil { display: block; }
+    .page-banner h1 { font-size: clamp(1.7rem, 2.8vw, 2.2rem); font-weight: 800; color: #ffffff; margin-bottom: 0.55rem; line-height: 1.22; }
+    .page-banner .crumb { font-size: 0.9rem; color: #cbd5e1; display: flex; gap: 0.5rem; justify-content: center; align-items: center; }
+    .page-banner .crumb a { color: #ffffff; text-decoration: none; }
+    .page-banner .crumb a:hover { color: #38bdf8; }
+    .page-banner .crumb .now { color: #38bdf8; font-weight: 600; }
+    .page-banner .crumb .sep { color: #64748b; }
 
-    .hero-title {
-      font-family: var(--font-utama);
-      font-size: clamp(2.2rem, 5.2vw, 3.65rem);
-      font-weight: 800;
-      line-height: 1.08;
-      letter-spacing: -0.015em;
-      text-transform: uppercase;
-      color: var(--banner-teks);
+    /* ===== Judul Seksi ===== */
+    .sec-head { text-align: center; border: 0 !important; padding-bottom: 0; margin-bottom: 2rem; }
+    .sec-kicker { display: none; }
+    .sec-head h2 { font-size: clamp(1.6rem, 2.9vw, 2.15rem); font-weight: 800; color: var(--hijau-tua); line-height: 1.25; }
+    .sec-sub { color: var(--abu); font-size: 1rem; margin-top: 0.4rem; max-width: 620px; margin-left: auto; margin-right: auto; }
+    .sec-line { display: block; width: 48px; height: 3px; background: var(--emas); margin: 0.75rem auto 0; }
+    .container { padding-top: 3.2rem; padding-bottom: 3.4rem; }
+
+    /* ===== Profil Masjid ===== */
+    #boxProfil.card {
+      background: #ffffff;
+      border: 1px solid var(--garis);
+      border-radius: 10px;
+      padding: 2rem 2.2rem;
+      line-height: 1.78;
+      color: var(--teks);
+      font-size: 1rem;
     }
+    @media (max-width: 640px) { #boxProfil.card { padding: 1.4rem 1.25rem; } }
+    .profil-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+    @media (min-width: 860px) { .profil-grid.dua-kolom { grid-template-columns: 1fr 1fr; gap: 2rem; } }
+    .profil-blok { background: #f9fafb; border: 1px solid #e5e7eb; border-top: 3px solid var(--hijau-tua); border-radius: 8px; padding: 1.4rem 1.5rem; }
+    .profil-blok.emas { border-top-color: var(--emas); }
+    .profil-blok h3 { font-size: 1.1rem; font-weight: 700; color: var(--hijau-tua); margin-bottom: 0.6rem; }
+    .profil-blok p { white-space: pre-line; color: #374151; margin: 0; font-size: 0.97rem; line-height: 1.75; }
 
-    .hero-subtitle-accent {
-      display: block;
-      font-family: var(--font-utama);
-      font-size: clamp(1.3rem, 3vw, 2.1rem);
-      font-weight: 800;
-      line-height: 1.18;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
-      color: var(--banner-aksen);
-      margin-top: 0.25rem;
-      margin-bottom: 1.15rem;
-    }
+    /* ===== Agenda / Jadwal: Gelap di Beranda, Terang & Rata Tengah di Menu Jadwal ===== */
+    #jadwal.page-sec { background: var(--latar-gelap); }
+    #jadwal .container { padding-top: 2.8rem; padding-bottom: 3rem; }
+    #jadwal h2 { color: #fff; font-size: clamp(1.45rem, 2.7vw, 1.95rem); }
+    #jadwal .kosong { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.14); color: #cbd5e1; }
 
-    .hero-desc {
-      font-size: clamp(0.98rem, 1.6vw, 1.08rem);
-      font-weight: 400;
-      line-height: 1.68;
-      color: var(--banner-teks);
-      opacity: 0.94;
-      max-width: 600px;
-    }
+    /* Tampilan khusus saat membuka halaman menu #jadwal */
+    body[data-hal="jadwal"] #jadwal.page-sec { background: transparent; }
+    body[data-hal="jadwal"] #jadwal h2 { color: var(--hijau-tua); }
+    body[data-hal="jadwal"] #jadwal .kosong { background: #ffffff; border-color: var(--garis); color: var(--abu); }
 
-    .hero-cta {
+    .ev-wrap { position: relative; }
+    .ev-scroll { display: flex; justify-content: safe center; gap: 0.95rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 2px; }
+    .ev-scroll::-webkit-scrollbar { display: none; }
+    .ev-item { flex: 0 0 172px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 0.45rem; }
+    @media (min-width: 900px) { .ev-item { flex-basis: 192px; } }
+    .ev-card { position: relative; overflow: hidden; border-radius: 8px; aspect-ratio: 4 / 5; background: rgba(255,255,255,0.08); }
+    .ev-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .ev-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 50%, rgba(0,0,0,0.85) 100%); pointer-events: none; }
+    .ev-kat { position: absolute; top: 0.55rem; left: 0.55rem; z-index: 2; background: rgba(15, 23, 42, 0.8); color: #fff; font-size: 0.68rem; font-weight: 600; padding: 0.2rem 0.55rem; border-radius: 4px; }
+    .ev-info { position: absolute; left: 0.65rem; right: 0.65rem; bottom: 0.6rem; z-index: 2; color: #fff; }
+    .ev-info h3 { font-size: 0.84rem; font-weight: 700; line-height: 1.32; margin-bottom: 0.15rem; color: #fff; }
+    .ev-info .ev-tgl { font-size: 0.72rem; color: #e2e8f0; }
+    .ev-btn { display: block; text-align: center; padding: 0.42rem 0.55rem; border-radius: 6px; font-size: 0.76rem; font-weight: 600; color: #fff; background: #0891b2; }
+    .ev-btn.selesai { background: #6b7280; }
+    .ev-arrow { position: absolute; top: 41%; transform: translateY(-50%); z-index: 3; width: 40px; height: 40px; border-radius: 50%; border: 0; background: #f97316; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.28); }
+    .ev-arrow:hover { background: #ea580c; }
+    .ev-arrow svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .ev-arrow.prev { left: -14px; } .ev-arrow.next { right: -14px; }
+    @media (max-width: 700px) { .ev-arrow { display: none; } }
+
+    /* Kartu besar, rapi, dan rata tengah saat menu Jadwal dibuka */
+    body[data-hal="jadwal"] .ev-scroll {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.75rem;
-      margin-top: 1.75rem;
+      justify-content: center;
+      gap: 1.25rem;
+      overflow: visible;
     }
+    body[data-hal="jadwal"] .ev-item { flex: 0 1 245px; width: 100%; max-width: 275px; background: #fff; padding: 0.65rem; border-radius: 10px; border: 1px solid var(--garis); }
+    body[data-hal="jadwal"] .ev-card { border-radius: 7px; background: #1e293b; }
+    body[data-hal="jadwal"] .ev-info h3 { font-size: 0.94rem; }
+    body[data-hal="jadwal"] .ev-info .ev-tgl { font-size: 0.78rem; }
+    body[data-hal="jadwal"] .ev-arrow { display: none; }
+
+    /* ===== Informasi ===== */
+    .filter-row { display: flex; flex-wrap: wrap; gap: 0.55rem; justify-content: center; margin-bottom: 2rem; }
+    .filter-row:empty { display: none; }
+    .fpill {
+      border: 1px solid var(--garis);
+      cursor: pointer;
+      padding: 0.52rem 1.15rem;
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--hijau-tua);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .fpill:hover { border-color: var(--hijau-tua); }
+    .fpill.on { background: var(--hijau-tua); border-color: var(--hijau-tua); color: #fff; }
+    .prog-grid { display: grid; grid-template-columns: 1fr; gap: 1.4rem; }
+    @media (min-width: 640px) { .prog-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 980px) { .prog-grid { grid-template-columns: repeat(3, 1fr); } }
+    .prog-card {
+      display: flex;
+      flex-direction: column;
+      text-decoration: none;
+      color: inherit;
+      background: #fff;
+      border: 1px solid var(--garis);
+      border-radius: 10px;
+      padding: 0.75rem;
+      transition: border-color 0.15s ease;
+    }
+    .prog-card:hover { border-color: #94a3b8; }
+    .prog-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 7px; display: block; background: #f1f5f9; }
+    .prog-body { padding: 0.9rem 0.4rem 0.3rem; display: flex; flex-direction: column; flex: 1; }
+    .prog-kat { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #0891b2; }
+    .prog-card h3 { font-size: 1.15rem; font-weight: 700; color: #111827; margin: 0.3rem 0 0.7rem; padding-bottom: 0.7rem; border-bottom: 1px solid #e5e7eb; line-height: 1.35; }
+    .prog-desc { color: #4b5563; font-size: 0.94rem; line-height: 1.58; flex: 1; }
+    .prog-more { display: inline-block; margin-top: 0.8rem; color: #0891b2; font-size: 0.88rem; font-weight: 600; }
+
+    /* ===== Laporan Keuangan: Kartu Ringkasan, Dokumen & Tabel ===== */
+    .dok-judul { font-size: 1.15rem; font-weight: 700; color: var(--hijau-tua); margin: 0.4rem 0 0.9rem; }
+    .dok-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 1.05rem; margin-bottom: 2rem; }
+    .dok-card { background: #fff; border: 1px solid var(--garis); border-radius: 10px; padding: 0.75rem; display: flex; flex-direction: column; gap: 0.6rem; }
+    .dok-thumb { aspect-ratio: 4 / 3; border-radius: 7px; background: #f1f5f9; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 1px solid #e5e7eb; }
+    .dok-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .dok-pdf { font-weight: 800; font-size: 1.5rem; color: #dc2626; letter-spacing: 0.04em; }
+    .dok-nama { font-weight: 700; font-size: 0.92rem; color: #111827; line-height: 1.35; word-break: break-word; }
+    .dok-meta { font-size: 0.8rem; color: var(--abu); margin-top: -0.35rem; }
+    .dok-aksi { display: flex; gap: 0.5rem; margin-top: auto; }
+    .dok-aksi a, .dok-aksi button { flex: 1; text-align: center; padding: 0.45rem 0.5rem; border-radius: 6px; font-size: 0.82rem; font-weight: 600; text-decoration: none; cursor: pointer; font-family: inherit; border: 1px solid #0891b2; }
+    .dok-aksi .lihat { background: #0891b2; color: #fff; }
+    .dok-aksi .lihat:hover { background: #0e7490; }
+    .dok-aksi .unduh { background: #fff; color: #0891b2; }
+    .dok-aksi .unduh:hover { background: #f0f9ff; }
 
     .kas-box {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 1.1rem;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.75rem;
     }
-
     .kas-card {
       background: var(--putih);
       border-radius: 10px;
-      padding: 1.25rem 1.35rem;
+      padding: 1.3rem 1.4rem;
       border: 1px solid var(--garis);
       border-top: 3px solid var(--hijau-tua);
     }
+    .kas-card .meta { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--abu); margin-bottom: 0.3rem; }
+    .kas-card.saldo { border-top-color: var(--emas); }
+    .kas-nilai { font-size: 1.4rem; font-weight: 800; color: var(--hijau-tua); margin-top: 0.15rem; }
 
-    .kas-card.saldo {
-      border-top-color: var(--emas);
-    }
+    .table-wrap { border-radius: 10px; border: 1px solid var(--garis); overflow-x: auto; background: #fff; }
+    .tbl-lap th { background: var(--hijau-tua); color: #fff; font-size: 0.78rem; padding: 0.88rem 0.95rem; }
+    .tbl-lap td { padding: 0.84rem 0.95rem; border-bottom: 1px solid #ebefed; font-size: 0.9rem; }
+    .tbl-lap tbody tr:hover { background: #f9fafb; }
+    .tbl-lap tfoot td { background: #f3f4f6; border-top: 2px solid #d1d5db; font-size: 0.92rem; }
+    .tbl-lap td.num, .tbl-lap th.num { text-align: right; white-space: nowrap; }
+    .tbl-lap td.masuk { color: #15803d; font-weight: 600; }
+    .tbl-lap td.keluar { color: #b91c1c; font-weight: 600; }
+    .modal-box.lebar { max-width: 960px; }
 
-    .kas-nilai {
-      font-size: 1.38rem;
-      font-weight: 800;
-      color: var(--hijau-tua);
-      margin-top: 0.2rem;
-    }
-
-    /* Halaman terpisah (menu membuka halaman, bukan menggeser) */
-    .page-sec { display: none; }
-    .page-sec.tampil { display: block; min-height: 50vh; }
-    .page-banner {
-      display: none;
-      background: #1b2536;
-      text-align: center;
-      padding: 3.2rem 1.25rem 3rem;
-    }
-    .page-banner.tampil { display: block; }
-    .page-banner h1 { font-size: 2rem; font-weight: 800; color: #ffffff; margin-bottom: 0.7rem; line-height: 1.2; }
-    .page-banner .crumb { font-size: 0.92rem; color: #ffffff; display: flex; gap: 0.5rem; justify-content: center; align-items: center; }
-    .page-banner .crumb a { color: #ffffff; text-decoration: none; }
-    .page-banner .crumb a:hover { color: #06b6d4; }
-    .page-banner .crumb .now { color: #06b6d4; }
-    .page-banner .crumb .sep { color: #9aa7b8; }
-    nav a.nav-aktif { color: #06b6d4; box-shadow: 0 2px 0 #06b6d4; }
-    .ft-card { background: #1b2536; border-radius: 10px; padding: 2rem 1.6rem 0.8rem; max-width: 560px; }
-    .ft-card .ft-item:last-child { margin-bottom: 1.2rem; }
-
-    /* Kartu kegiatan / event */
-    .ev-grid { display: grid; grid-template-columns: 1fr; gap: 2rem; }
-    @media (min-width: 700px) { .ev-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (min-width: 1000px) { .ev-grid { grid-template-columns: repeat(3, 1fr); } }
-    .ev-item { display: flex; flex-direction: column; gap: 1rem; }
-    .ev-card {
-      position: relative;
-      overflow: hidden;
-      border-radius: 14px;
-      aspect-ratio: 4 / 5;
-      background: #1b2536;
-    }
-    .ev-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-    .ev-card::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(0,0,0,0.88) 100%);
-      pointer-events: none;
-    }
-    .ev-kat {
-      position: absolute;
-      top: 0.9rem;
-      left: 0.9rem;
-      z-index: 2;
-      background: rgba(20, 28, 40, 0.78);
-      color: #ffffff;
-      font-size: 0.95rem;
-      padding: 0.45rem 0.9rem;
-      border-radius: 6px;
-    }
-    .ev-info { position: absolute; left: 1rem; right: 1rem; bottom: 1rem; z-index: 2; color: #ffffff; }
-    .ev-info h3 { font-size: 1.35rem; font-weight: 800; line-height: 1.25; margin-bottom: 0.35rem; color: #ffffff; }
-    .ev-info .ev-tgl { font-size: 1.05rem; color: #e6e9ee; }
-    .ev-btn {
-      display: block;
-      text-align: center;
-      padding: 0.95rem 1rem;
+    /* ===== Halaman Lokasi & Kontak ===== */
+    .ft-card {
+      background: var(--latar-gelap);
       border-radius: 10px;
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: #ffffff;
-      background: #06b6d4;
+      padding: 2.1rem 1.85rem 1.1rem;
+      max-width: 620px;
+      margin: 0 auto;
+      border-top: 3px solid var(--emas);
     }
-    .ev-btn.selesai { background: #9ca3af; }
+    .ft-card .ft-item:last-child { margin-bottom: 1rem; }
 
-    /* Footer - gaya "Get In Touch" */
+    /* ===== Footer ===== */
     footer#footer {
-      background: #1b2536;
+      background: var(--latar-gelap);
       color: #c9ced6;
       border-top: 0;
     }
@@ -204,26 +325,26 @@
       bottom: 0;
       width: 34px;
       height: 3px;
-      background: #06b6d4;
+      background: #0891b2;
     }
     .ft-links { list-style: none; }
     .ft-links li { margin-bottom: 1.05rem; }
     .ft-links a { color: #c9ced6; text-decoration: none; font-size: 0.95rem; transition: color 0.15s; }
-    .ft-links a:hover { color: #06b6d4; }
+    .ft-links a:hover { color: #38bdf8; }
     .ft-item { display: flex; align-items: flex-start; gap: 0.95rem; margin-bottom: 1.5rem; }
     .ft-icon {
       flex: 0 0 auto;
       width: 42px;
       height: 42px;
       border-radius: 6px;
-      background: #06b6d4;
+      background: #0891b2;
       color: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
     }
-    a.ft-icon { text-decoration: none; transition: background 0.15s; }
-    a.ft-icon:hover { background: #0891b2; }
+    a.ft-icon { text-decoration: none; transition: background-color 0.15s; }
+    a.ft-icon:hover { background: #0e7490; }
     .ft-icon svg {
       width: 21px;
       height: 21px;
@@ -236,7 +357,7 @@
     .ft-label { font-size: 1rem; font-weight: 700; color: #ffffff; line-height: 1.4; margin-bottom: 0.15rem; }
     .ft-value { font-size: 0.95rem; line-height: 1.7; color: #c9ced6; word-break: break-word; }
     .ft-value a { color: inherit; text-decoration: none; }
-    .ft-value a:hover { color: #06b6d4; }
+    .ft-value a:hover { color: #38bdf8; }
     .ft-bottom {
       border-top: 1px solid rgba(255, 255, 255, 0.12);
       padding: 1.5rem 0 2rem;
@@ -248,20 +369,20 @@
       .ft-bottom { flex-direction: row; align-items: center; justify-content: space-between; }
     }
     .ft-copy { font-size: 1rem; color: #c9ced6; }
-    .ft-copy b { font-weight: 500; color: #06b6d4; text-transform: uppercase; }
+    .ft-copy b { font-weight: 600; color: #38bdf8; text-transform: uppercase; }
     .ft-social { display: flex; flex-wrap: wrap; gap: 0.7rem; justify-content: center; }
     .ft-social a {
       width: 42px;
       height: 42px;
       border-radius: 6px;
       background: #ffffff;
-      color: #1b2536;
+      color: var(--latar-gelap);
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: background 0.15s, color 0.15s;
+      transition: background-color 0.15s, color 0.15s;
     }
-    .ft-social a:hover { background: #06b6d4; color: #ffffff; }
+    .ft-social a:hover { background: #0891b2; color: #ffffff; }
     .ft-social svg {
       width: 20px;
       height: 20px;
@@ -328,6 +449,7 @@
   </style>
 </head>
 <body>
+  <div class="topbar"><div class="topbar-in" id="topKicker"></div></div>
   <header>
     <div class="nav-wrap">
       <a class="brand" href="#beranda" id="brandLink">
@@ -343,13 +465,12 @@
         <span></span>
       </button>
       <nav id="navUtama">
-        <a href="#beranda">Beranda</a>
-        <a href="#profil">Profil</a>
-        <a href="#berita">Informasi</a>
-        <a href="https://zakat-darussalam.vercel.app" target="_blank" rel="noopener noreferrer">ZIS</a>
-        <a href="#jadwal">Jadwal</a>
-        <a href="#keuangan">Keuangan</a>
-        <a href="#kontak">Lokasi &amp; Kontak</a>
+        <a class="ni" href="#beranda"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Beranda</a>
+        <a class="ni" href="#profil"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r="0.6"/></svg>Profil</a>
+        <a class="ni" href="#berita"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="14" height="18" rx="2"/><path d="M8 8h6M8 12h6M8 16h4"/></svg>Informasi</a>
+        <a class="ni" href="#jadwal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Jadwal</a>
+        <a class="ni" href="#laporan"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg>Laporan</a>
+        <a class="nav-btn" href="https://zakat-darussalam.vercel.app" target="_blank" rel="noopener noreferrer">Donasi ZIS</a>
       </nav>
     </div>
   </header>
@@ -361,20 +482,17 @@
 
   <div class="page-shell">
     <section class="hero" id="beranda">
-      <div class="hero-inner">
-        <div class="hero-content">
-          <span class="hero-kicker" id="heroKicker">DEWAN KEMAKMURAN MASJID</span>
-          <h1 class="hero-title">
-            <span id="heroNamaMasjid">MASJID DARUSSALAM</span>
-            <span class="hero-subtitle-accent" id="heroSubMasjid">AL-AMIN</span>
-          </h1>
-          <p class="hero-desc" id="heroTagline">
-            Informasi peribadatan, kajian rutin, kegiatan jamaah, dan laporan kas Masjid Darussalam Al-Amin.
-          </p>
-          <div class="hero-cta">
-            <a href="#profil" class="btn btn-emas">Profil Masjid</a>
-            <a href="#kontak" class="btn btn-outline-light">Lokasi &amp; Peta</a>
-          </div>
+      <div class="hero-photo" id="heroPhoto"></div>
+      <div class="hero-text">
+        <span class="hero-kicker" id="heroKicker">DEWAN KEMAKMURAN MASJID</span>
+        <h1 class="hero-title">
+          <span id="heroNamaMasjid">MASJID DARUSSALAM</span>
+          <span id="heroSubMasjid" style="display:block;color:#f97316;margin-top:0.15rem;">AL-AMIN</span>
+        </h1>
+        <p class="hero-desc" id="heroTagline">Informasi peribadatan, kajian rutin, kegiatan jamaah, dan laporan kas Masjid Darussalam Al-Amin.</p>
+        <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:1.65rem;">
+          <a href="#profil" class="hero-btn" style="margin-top:0;background:#d4a632;color:#fff;" onclick="location.hash='#profil';">Profil Masjid</a>
+          <a href="#footer" class="hero-btn" style="margin-top:0;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.35);color:#fff;" onclick="event.preventDefault();document.getElementById('footer').scrollIntoView({behavior:'smooth'});">Lokasi &amp; Peta</a>
         </div>
       </div>
     </section>
@@ -388,30 +506,35 @@
       <div class="card" id="boxProfil"></div>
     </section>
 
-    <section class="container page-sec" id="jadwal">
-      <div class="sec-head">
-        <span class="sec-kicker">Agenda</span>
-        <h2>Jadwal Kegiatan Masjid</h2>
-        <div class="sec-line"></div>
+    <section class="page-sec" id="jadwal">
+      <div class="container">
+        <div class="sec-head">
+          <span class="sec-kicker">Agenda</span>
+          <h2>Agenda Kegiatan</h2>
+          <div class="sec-line"></div>
+        </div>
+        <div id="boxJadwal"></div>
       </div>
-      <div id="boxJadwal"></div>
     </section>
 
     <section class="container page-sec" id="berita">
       <div class="sec-head">
         <span class="sec-kicker">Informasi</span>
-        <h2>Informasi</h2>
-        <div class="sec-line"></div>
+        <h2>Informasi Masjid</h2>
+        <p class="sec-sub">Kabar, pengumuman, dan dokumentasi kegiatan jamaah</p>
       </div>
-      <div class="info-grid" id="listBerita"></div>
+      <div class="filter-row" id="filterBerita"></div>
+      <div class="prog-grid" id="listBerita"></div>
     </section>
 
-    <section class="container page-sec" id="keuangan">
+    <section class="container page-sec" id="laporan">
       <div class="sec-head">
-        <span class="sec-kicker">Keuangan</span>
-        <h2>Laporan Kas Masjid</h2>
+        <span class="sec-kicker">Laporan</span>
+        <h2>Laporan Keuangan Masjid</h2>
+        <p class="sec-sub">Dokumen laporan dan rincian kas yang dapat dilihat seluruh jamaah</p>
         <div class="sec-line"></div>
       </div>
+      <div id="boxDokLaporan"></div>
       <div class="kas-box">
         <div class="kas-card">
           <div class="meta">Total Penerimaan</div>
@@ -422,8 +545,12 @@
           <div class="kas-nilai" id="pubPengeluaran">Rp 0</div>
         </div>
         <div class="kas-card saldo">
-          <div class="meta">Saldo Kas</div>
+          <div class="meta">Saldo Kas Saat Ini</div>
           <div class="kas-nilai" id="pubSaldo">Rp 0</div>
+        </div>
+        <div class="kas-card saldo">
+          <div class="meta">Saldo Dana Yatim Saat Ini</div>
+          <div class="kas-nilai" id="pubSaldoYatim">Rp 0</div>
         </div>
       </div>
       <div id="boxTabelKeuangan"></div>
@@ -454,8 +581,8 @@
             <li><a href="#profil">About Us</a></li>
             <li><a href="#berita">Berita</a></li>
             <li><a href="#jadwal">Event</a></li>
-            <li><a href="#keuangan">Keuangan</a></li>
-            <li><a href="#kontak">Contact Us</a></li>
+            <li><a href="#laporan">Laporan</a></li>
+            <li><a href="#footer">Alamat &amp; Kontak</a></li>
           </ul>
         </div>
         <div>
@@ -496,7 +623,7 @@
       profil: "Profil",
       berita: "Informasi",
       jadwal: "Jadwal",
-      keuangan: "Keuangan",
+      laporan: "Laporan",
       kontak: "Kontak"
     };
     function bukaHalaman() {
@@ -515,6 +642,7 @@
       document.querySelectorAll("#navUtama a[href^='#']").forEach((a) => {
         a.classList.toggle("nav-aktif", a.getAttribute("href") === "#" + h);
       });
+      document.body.dataset.hal = h;
       window.scrollTo(0, 0);
     }
     window.addEventListener("hashchange", bukaHalaman);
@@ -531,9 +659,27 @@
     function renderLampiranCell(tr) {
       if (!tr.lampiran_url) return `<span class="meta">-</span>`;
       if (isPdfLampiran(tr)) {
-        return `<a href="${tr.lampiran_url}" download="${escapeHTML(tr.lampiran_nama || "dokumen-keuangan.pdf")}" class="btn btn-hijau btn-sm">Unduh PDF</a>`;
+        return `<button type="button" class="btn btn-hijau btn-sm" onclick="lihatBuktiGambar('${tr.id}')">Lihat PDF</button>`;
       }
-      return `<img src="${tr.lampiran_url}" alt="${escapeHTML(tr.lampiran_nama || "Bukti Transaksi")}" class="lampiran-thumb" onclick="lihatBuktiGambar('${tr.id}')" title="Klik untuk memperbesar lampiran">`;
+      return `<img src="${tr.lampiran_url}" alt="${escapeHTML(tr.lampiran_nama || "Dokumen Laporan")}" class="lampiran-thumb" onclick="lihatBuktiGambar('${tr.id}')" title="Klik untuk memperbesar">`;
+    }
+
+    function tampilkanDokumen(judul, sub, tr, nama) {
+      document.getElementById("modalJudul").textContent = judul;
+      document.getElementById("modalTanggal").textContent = sub;
+      const pdf = isPdfLampiran(tr);
+      document.getElementById("modalMediaWrap").innerHTML = pdf
+        ? `<iframe src="${escapeHTML(tr.lampiran_url)}" title="${escapeHTML(nama)}" style="width:100%;height:68vh;border:1px solid #e5e7eb;border-radius:7px;"></iframe>`
+        : `<img src="${tr.lampiran_url}" alt="${escapeHTML(nama)}" style="width:100%;max-height:72vh;object-fit:contain;border-radius:7px;background:#f5f6f4;">`;
+      document.getElementById("modalIsi").innerHTML = `<a class="btn btn-hijau btn-sm" href="${escapeHTML(tr.lampiran_url)}" target="_blank" rel="noopener" ${pdf ? "" : ""} download="${escapeHTML(nama)}">Unduh / buka di tab baru</a>`;
+      document.querySelector("#modalDetail .modal-box").classList.add("lebar");
+      document.getElementById("modalDetail").classList.add("open");
+    }
+
+    function lihatDokumenLaporan(i) {
+      const dok = (window.__dokLaporan || [])[i];
+      if (!dok) return;
+      tampilkanDokumen(dok.nama, `${dok.rentang} | ${dok.jumlah} transaksi`, dok.contoh, dok.nama);
     }
 
     function renderPublik() {
@@ -547,9 +693,11 @@
       document.title = fullTitle || "Masjid Darussalam Al-Amin";
       document.getElementById("navNamaMasjid").textContent = p.nama_masjid || "MASJID DARUSSALAM";
       document.getElementById("navSubMasjid").textContent = p.sub_nama_masjid || "AL-AMIN";
-      document.getElementById("heroKicker").textContent = p.kicker_hero || "DEWAN KEMAKMURAN MASJID";
-      document.getElementById("heroNamaMasjid").textContent = p.nama_masjid || "MASJID DARUSSALAM";
-      document.getElementById("heroSubMasjid").textContent = p.sub_nama_masjid || "AL-AMIN";
+      const judulKata = (t) => String(t || "").toLowerCase().replace(/(^|[\s-])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+      document.getElementById("topKicker").textContent = p.kicker_hero || "";
+      document.getElementById("heroKicker").textContent = "";
+      document.getElementById("heroNamaMasjid").textContent = judulKata(p.nama_masjid || "Masjid Darussalam");
+      document.getElementById("heroSubMasjid").textContent = judulKata(p.sub_nama_masjid || "Al-Amin");
       document.getElementById("heroTagline").textContent = p.tagline;
 
       if (p.logo) {
@@ -560,32 +708,45 @@
 
       const boxProfil = document.getElementById("boxProfil");
       if (p.sambutan || p.profil_singkat) {
-        boxProfil.innerHTML = `
-          ${p.sambutan ? `<p style="margin-bottom:0.95rem;white-space:pre-line;"><strong>Sambutan:</strong><br>${escapeHTML(p.sambutan)}</p>` : ""}
-          ${p.profil_singkat ? `<p style="white-space:pre-line;"><strong>Profil Masjid:</strong><br>${escapeHTML(p.profil_singkat)}</p>` : ""}
-        `;
+        const dua = p.sambutan && p.profil_singkat ? "dua-kolom" : "";
+        boxProfil.innerHTML = `<div class="profil-grid ${dua}">
+          ${p.sambutan ? `<div class="profil-blok"><h3>Sambutan Pengurus</h3><p>${escapeHTML(p.sambutan)}</p></div>` : ""}
+          ${p.profil_singkat ? `<div class="profil-blok emas"><h3>Profil Masjid</h3><p>${escapeHTML(p.profil_singkat)}</p></div>` : ""}
+        </div>`;
       } else {
         boxProfil.innerHTML = `<p class="kosong">Data profil masjid belum diisi.</p>`;
       }
 
       const agendaPub = state.agenda.filter((a) => a.status === "published");
-      const beritaPub = state.berita.filter((b) => b.status === "published").slice(0, 6);
+      const beritaSemua = state.berita.filter((b) => b.status === "published");
       const listBerita = document.getElementById("listBerita");
-      listBerita.innerHTML = beritaPub.length
-        ? beritaPub.map((br) => {
-            const img = gambarInformasi(br);
-            return `
-            <a class="info-card" href="informasi.html?id=${encodeURIComponent(br.id)}">
-              ${img ? `<img src="${img}" alt="${escapeHTML(br.judul)}" loading="lazy">` : ""}
-              ${br.kategori ? `<span class="info-kat">${escapeHTML(br.kategori)}</span>` : ""}
-              ${youtubeId(br.youtube_url) ? `<span class="info-play" aria-label="Ada video">▶</span>` : ""}
-              <div class="info-body">
-                <h3>${escapeHTML(br.judul)}</h3>
-                <div class="tgl">${formatTanggal(br.tanggal)}</div>
-              </div>
-            </a>`;
-          }).join("")
-        : `<p class="kosong">Belum ada informasi yang dipublikasikan.</p>`;
+      const filterBerita = document.getElementById("filterBerita");
+      const kategoriUnik = [...new Set(beritaSemua.map((b) => b.kategori).filter(Boolean))].slice(0, 6);
+      window.__katAktif = window.__katAktif || "";
+      const gambarBerita = () => {
+        const daftar = beritaSemua.filter((b) => !window.__katAktif || b.kategori === window.__katAktif).slice(0, 6);
+        listBerita.innerHTML = daftar.length
+          ? daftar.map((br) => {
+              const img = gambarInformasi(br);
+              return `
+              <a class="prog-card" href="informasi.html?id=${encodeURIComponent(br.id)}">
+                ${img ? `<img src="${img}" alt="${escapeHTML(br.judul)}" loading="lazy">` : ""}
+                <div class="prog-body">
+                  ${br.kategori ? `<div class="prog-kat">${escapeHTML(br.kategori)}</div>` : ""}
+                  <h3>${escapeHTML(br.judul)}</h3>
+                  <div class="prog-desc">${escapeHTML(br.ringkasan || formatTanggal(br.tanggal))}</div>
+                  <span class="prog-more">Selengkapnya...</span>
+                </div>
+              </a>`;
+            }).join("")
+          : `<p class="kosong">Belum ada informasi yang dipublikasikan.</p>`;
+        filterBerita.querySelectorAll(".fpill").forEach((btn) => btn.classList.toggle("on", (btn.dataset.kat || "") === window.__katAktif));
+      };
+      filterBerita.innerHTML = kategoriUnik.length > 1
+        ? [`<button type="button" class="fpill" data-kat="">Semua</button>`].concat(kategoriUnik.map((k) => `<button type="button" class="fpill" data-kat="${escapeHTML(k)}">${escapeHTML(k)}</button>`)).join("")
+        : "";
+      filterBerita.querySelectorAll(".fpill").forEach((btn) => btn.addEventListener("click", () => { window.__katAktif = btn.dataset.kat || ""; gambarBerita(); }));
+      gambarBerita();
 
       const boxJadwal = document.getElementById("boxJadwal");
       const sekarang = new Date();
@@ -595,8 +756,11 @@
         if (selX !== selY) return selX ? 1 : -1;
         return selX ? dy - dx : dx - dy;
       });
+      const chev = (d) => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
       boxJadwal.innerHTML = agendaUrut.length
-        ? `<div class="ev-grid">
+        ? `<div class="ev-wrap">
+            <button type="button" class="ev-arrow prev" aria-label="Sebelumnya">${chev("M15 5l-7 7 7 7")}</button>
+            <div class="ev-scroll" id="evScroll">
             ${agendaUrut.map((jd) => {
               const selesai = new Date(jd.tanggal) < sekarang;
               return `
@@ -612,40 +776,108 @@
                 <div class="ev-btn ${selesai ? "selesai" : ""}">${selesai ? "Selesai" : "Akan Datang"}</div>
               </div>`;
             }).join("")}
+            </div>
+            <button type="button" class="ev-arrow next" aria-label="Berikutnya">${chev("M9 5l7 7-7 7")}</button>
           </div>`
         : `<p class="kosong">Jadwal kegiatan belum tersedia.</p>`;
+      const evS = document.getElementById("evScroll");
+      if (evS) {
+        boxJadwal.querySelector(".prev").addEventListener("click", () => evS.scrollBy({ left: -evS.clientWidth * 0.8, behavior: "smooth" }));
+        boxJadwal.querySelector(".next").addEventListener("click", () => evS.scrollBy({ left: evS.clientWidth * 0.8, behavior: "smooth" }));
+      }
 
       const kasPub = state.keuangan.filter((k) => k.status === "published");
       const masuk = kasPub.filter((k) => k.jenis === "pemasukan").reduce((acc, k) => acc + Number(k.nominal || 0), 0);
       const keluar = kasPub.filter((k) => k.jenis === "pengeluaran").reduce((acc, k) => acc + Number(k.nominal || 0), 0);
+      const saldoKasSaatIni = p.saldo_kas_saat_ini !== undefined && p.saldo_kas_saat_ini !== "" && Number(p.saldo_kas_saat_ini) > 0
+        ? Number(p.saldo_kas_saat_ini)
+        : (Number(p.saldo_kas_awal || 0) + masuk - keluar);
+      const saldoYatimSaatIni = Number(p.saldo_yatim_saat_ini || 0);
       document.getElementById("pubPemasukan").textContent = formatRupiah(masuk);
       document.getElementById("pubPengeluaran").textContent = formatRupiah(keluar);
-      document.getElementById("pubSaldo").textContent = formatRupiah(masuk - keluar);
+      document.getElementById("pubSaldo").textContent = formatRupiah(saldoKasSaatIni);
+      const elPubYatim = document.getElementById("pubSaldoYatim");
+      if (elPubYatim) elPubYatim.textContent = formatRupiah(saldoYatimSaatIni);
 
+      // Dokumen laporan (PDF / foto) unik, diambil dari lampiran transaksi
+      const dokMap = new Map();
+      kasPub.forEach((k) => {
+        if (!k.lampiran_url) return;
+        const d = dokMap.get(k.lampiran_url) || { nama: k.lampiran_nama || "Dokumen Laporan", contoh: k, tgl: [], jumlah: 0 };
+        d.tgl.push(k.tanggal); d.jumlah++;
+        dokMap.set(k.lampiran_url, d);
+      });
+      const dokList = [...dokMap.values()].map((d) => {
+        const urut = d.tgl.slice().sort();
+        const rentang = urut[0] === urut[urut.length - 1] ? formatTanggal(urut[0]) : `${formatTanggal(urut[0])} - ${formatTanggal(urut[urut.length - 1])}`;
+        return { nama: d.nama, contoh: d.contoh, jumlah: d.jumlah, rentang, akhir: urut[urut.length - 1] };
+      }).sort((x, y) => String(y.akhir).localeCompare(String(x.akhir)));
+      window.__dokLaporan = dokList;
+      document.getElementById("boxDokLaporan").innerHTML = dokList.length
+        ? `<h3 class="dok-judul">Dokumen Laporan</h3>
+           <div class="dok-grid">
+             ${dokList.map((dk, i) => `
+               <div class="dok-card">
+                 <div class="dok-thumb">${isPdfLampiran(dk.contoh) ? `<span class="dok-pdf">PDF</span>` : `<img src="${dk.contoh.lampiran_url}" alt="${escapeHTML(dk.nama)}" loading="lazy">`}</div>
+                 <div class="dok-nama">${escapeHTML(dk.nama)}</div>
+                 <div class="dok-meta">${escapeHTML(dk.rentang)}</div>
+                 <div class="dok-aksi">
+                   <button type="button" class="lihat" onclick="lihatDokumenLaporan(${i})">Lihat</button>
+                   <a class="unduh" href="${escapeHTML(dk.contoh.lampiran_url)}" download="${escapeHTML(dk.nama)}" target="_blank" rel="noopener">Unduh</a>
+                 </div>
+               </div>`).join("")}
+           </div>
+           <h3 class="dok-judul">Rincian Kas</h3>`
+        : "";
+
+      // Tabel laporan: urut tanggal, dengan saldo berjalan dimulai dari Saldo Kas Minggu Lalu
       const boxKas = document.getElementById("boxTabelKeuangan");
-      boxKas.innerHTML = kasPub.length
-        ? `<div class="table-wrap"><table>
-            <thead><tr><th>Tanggal</th><th>Jenis</th><th>Kategori</th><th>Uraian</th><th>Nominal</th><th>Lampiran</th></tr></thead>
+      const kasUrut = [...kasPub].sort((x, y) => String(x.tanggal).localeCompare(String(y.tanggal)) || String(x.id).localeCompare(String(y.id)));
+      const saldoAwal = Number(p.saldo_kas_awal || 0);
+      let saldoJalan = saldoAwal;
+      boxKas.innerHTML = kasUrut.length
+        ? `<div class="table-wrap"><table class="tbl-lap">
+            <thead><tr><th>Tanggal</th><th>Uraian</th><th>Kategori</th><th class="num">Penerimaan</th><th class="num">Pengeluaran</th><th class="num">Saldo</th><th>Dokumen</th></tr></thead>
             <tbody>
-              ${kasPub.map((tr) => `
+              ${saldoAwal > 0 ? `
+                <tr style="background:#f8fafc;">
+                  <td>-</td>
+                  <td><strong>Saldo Kas Minggu Lalu</strong></td>
+                  <td>Saldo Awal</td>
+                  <td class="num">-</td>
+                  <td class="num">-</td>
+                  <td class="num"><strong>${formatRupiah(saldoAwal)}</strong></td>
+                  <td>-</td>
+                </tr>` : ""}
+              ${kasUrut.map((tr) => {
+                const nom = Number(tr.nominal || 0);
+                const msk = tr.jenis === "pemasukan";
+                saldoJalan += msk ? nom : -nom;
+                return `
                 <tr>
                   <td>${formatTanggal(tr.tanggal)}</td>
-                  <td>${tr.jenis === "pemasukan" ? "Penerimaan" : "Pengeluaran"}</td>
-                  <td>${escapeHTML(tr.kategori)}</td>
                   <td>${escapeHTML(tr.uraian)}</td>
-                  <td><strong>${formatRupiah(tr.nominal)}</strong></td>
+                  <td>${escapeHTML(tr.kategori)}</td>
+                  <td class="num masuk">${msk ? formatRupiah(nom) : "-"}</td>
+                  <td class="num keluar">${msk ? "-" : formatRupiah(nom)}</td>
+                  <td class="num"><strong>${formatRupiah(saldoJalan)}</strong></td>
                   <td>${renderLampiranCell(tr)}</td>
-                </tr>
-              `).join("")}
+                </tr>`;
+              }).join("")}
             </tbody>
+            <tfoot>
+              <tr><td colspan="3"><strong>Total Transaksi</strong></td><td class="num masuk"><strong>${formatRupiah(masuk)}</strong></td><td class="num keluar"><strong>${formatRupiah(keluar)}</strong></td><td class="num"><strong>${formatRupiah(saldoKasSaatIni)}</strong></td><td></td></tr>
+              ${saldoYatimSaatIni > 0 ? `<tr><td colspan="5"><strong>Saldo Dana Yatim Saat Ini</strong></td><td class="num"><strong>${formatRupiah(saldoYatimSaatIni)}</strong></td><td></td></tr>` : ""}
+            </tfoot>
           </table></div>`
-        : `<p class="kosong">Belum ada data keuangan yang dipublikasikan.</p>`;
+        : `<p class="kosong">Belum ada laporan keuangan yang dipublikasikan.</p>`;
 
       const mapsLink = resolveMapsLinkUrl(p);
 
-      const telDigits = String(p.telepon || "").replace(/[^\d+]/g, "");
-      const teleponHtml = p.telepon
-        ? (telDigits ? `<a href="tel:${escapeHTML(telDigits)}">${escapeHTML(p.telepon)}</a>` : escapeHTML(p.telepon))
+      const rawTel = p.telepon || "0895637310335";
+      const waDigits = String(rawTel).replace(/[^\d]/g, "").replace(/^0/, "62");
+      const teleponHtml = rawTel
+        ? `<a href="https://wa.me/${escapeHTML(waDigits)}" target="_blank" rel="noopener noreferrer">${escapeHTML(rawTel)}</a>`
         : "-";
       const emailHtml = p.email
         ? `<a href="mailto:${escapeHTML(p.email)}">${escapeHTML(p.email)}</a>`
@@ -679,11 +911,12 @@
 
       const sm = (typeof SOSMED !== "undefined" && SOSMED) ? SOSMED : {};
       const sosmedItems = [
-        { nama: "Facebook", url: sm.facebook, svg: '<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/>' },
         { nama: "Instagram", url: sm.instagram, svg: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.8"/>' },
+        { nama: "TikTok", url: sm.tiktok, svg: '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.3 2.5 2 4.2 5 4.5"/>' },
+        { nama: "Facebook", url: sm.facebook, svg: '<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/>' },
+        { nama: "WhatsApp", url: sm.whatsapp, svg: '<path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.7-5.2A8.5 8.5 0 1 1 21 11.5z"/><path d="M9 8.5c.3 2.6 2.4 5 5.5 6l1.3-1.4-2-1-.8.7c-.8-.4-1.6-1.2-2-2l.7-.8-1-2z"/>' },
         { nama: "Threads", url: sm.threads, svg: '<path d="M19 7.5C17.7 4.5 15.3 3 12 3c-5 0-8 2.5-8 9s3.5 9 8 9 7-3 7-5-1-5-7-5c-2.5 0-3 1.25-3 2.5 0 1.5 1 2.5 2.5 2.5 2.5 0 3.5-1.5 3.5-5s-2-4-3-4-1.5.5-2 1"/>' },
-        { nama: "YouTube", url: sm.youtube, svg: '<rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/>' },
-        { nama: "TikTok", url: sm.tiktok, svg: '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.3 2.5 2 4.2 5 4.5"/>' }
+        { nama: "YouTube", url: sm.youtube, svg: '<rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/>' }
       ];
       document.getElementById("boxSosmed").innerHTML = sosmedItems
         .filter(x => x.url)
@@ -705,15 +938,13 @@
       const state = loadState();
       const tr = state.keuangan.find((k) => String(k.id) === String(id));
       if (!tr || !tr.lampiran_url) return;
-      document.getElementById("modalJudul").textContent = "Bukti Transaksi: " + tr.uraian;
-      document.getElementById("modalTanggal").textContent = `${tr.kategori} · ${formatTanggal(tr.tanggal)} · ${formatRupiah(tr.nominal)}`;
-      document.getElementById("modalMediaWrap").innerHTML = `<img src="${tr.lampiran_url}" style="width:100%;max-height:420px;object-fit:contain;border-radius:7px;background:#f5f6f4;">`;
-      document.getElementById("modalIsi").textContent = tr.lampiran_nama ? "Berkas: " + tr.lampiran_nama : "";
-      document.getElementById("modalDetail").classList.add("open");
+      tampilkanDokumen("Dokumen: " + tr.uraian, `${tr.kategori} | ${formatTanggal(tr.tanggal)} | ${formatRupiah(tr.nominal)}`, tr, tr.lampiran_nama || "dokumen-laporan");
     }
 
     document.getElementById("tutupModal").addEventListener("click", () => {
       document.getElementById("modalDetail").classList.remove("open");
+      document.querySelector("#modalDetail .modal-box").classList.remove("lebar");
+      document.getElementById("modalMediaWrap").innerHTML = "";
     });
 
     renderPublik();

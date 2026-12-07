@@ -4,6 +4,22 @@ const SB_URL_KEY = "masjid_darussalam_sb_url";
 const SB_ANON_KEY = "masjid_darussalam_sb_anon";
 
 const TEMA_PRESET = {
+  navy_oranye: {
+    nama: "Biru Navy & Oranye",
+    deskripsi: "Biru navy tegas, aksen oranye dan cyan (gaya Masjid Sejuta Pemuda).",
+    primary: "#0c1f45",
+    secondary: "#1d3a8a",
+    accent: "#f97316",
+    bg: "#ffffff",
+    surface: "#ffffff",
+    text: "#1b2538",
+    banner_start: "#1e3a8a",
+    banner_mid: "#1e3a8a",
+    banner_end: "#1e3a8a",
+    banner_accent: "#f97316",
+    banner_text: "#ffffff",
+    latar_gelap: "#062150"
+  },
   zamrud_emas: {
     nama: "Zamrud & Emas",
     deskripsi: "Hijau zamrud resmi dengan aksen emas.",
@@ -68,18 +84,19 @@ const TEMA_PRESET = {
 
 const defaultState = {
   tema: {
-    preset: "zamrud_emas",
-    primary: "#0c3525",
-    secondary: "#15523a",
-    accent: "#b88b1e",
-    bg: "#f5f6f4",
+    preset: "navy_oranye",
+    primary: "#0c1f45",
+    secondary: "#1d3a8a",
+    accent: "#f97316",
+    bg: "#ffffff",
     surface: "#ffffff",
-    text: "#18201c",
-    banner_start: "#081c14",
-    banner_mid: "#0c3525",
-    banner_end: "#17523b",
-    banner_accent: "#d4a632",
+    text: "#1b2538",
+    banner_start: "#1e3a8a",
+    banner_mid: "#1e3a8a",
+    banner_end: "#1e3a8a",
+    banner_accent: "#f97316",
     banner_text: "#ffffff",
+    latar_gelap: "#062150",
     radius: "10",
     font_scale: "100"
   },
@@ -94,7 +111,7 @@ const defaultState = {
     foto_background: "",
     logo: "",
     alamat: "Jl. Darussalam Al-Amin, Lingkungan Masjid Darussalam Al-Amin",
-    telepon: "+62 812-0000-0000",
+    telepon: "0895637310335",
     email: "sekretariat@masjiddarussalam-alamin.or.id",
     maps_embed_url: "",
     maps_link_url: "",
@@ -103,6 +120,10 @@ const defaultState = {
     bank_nama: "BRI",
     bank_rekening: "080808079778",
     bank_atas_nama: "MASJID DARUSSALAM",
+    saldo_kas_awal: 0,
+    saldo_kas_saat_ini: 0,
+    saldo_yatim_saat_ini: 0,
+    saldo_updated_at: "",
     qris_gambar: "",
     zis_background: "",
     admin_user: "admin",
@@ -464,6 +485,7 @@ function applyTheme(temaObj) {
   root.style.setProperty("--banner-akhir", t.banner_end || t.secondary || "#17523b");
   root.style.setProperty("--banner-aksen", t.banner_accent || t.accent || "#d4a632");
   root.style.setProperty("--banner-teks", t.banner_text || "#ffffff");
+  root.style.setProperty("--latar-gelap", t.latar_gelap || "#1b2536");
 
   const scale = Number(t.font_scale) || 100;
   root.style.fontSize = (16 * (scale / 100)) + "px";
@@ -480,18 +502,10 @@ function applyTheme(temaObj) {
 function applyHeroBanner(profil, temaObj) {
   const heroEl = document.getElementById("beranda");
   if (!heroEl) return;
-  const t = { ...defaultState.tema, ...(temaObj || {}) };
-  const s = t.banner_start || "#081c14";
-  const m = t.banner_mid || t.primary || "#0c3525";
-  const e = t.banner_end || t.secondary || "#17523b";
-
-  const gradientLayer = `linear-gradient(135deg, ${s} 0%, ${m} 55%, ${e} 100%)`;
-  if (profil && profil.foto_hero) {
-    heroEl.style.backgroundImage =
-      `linear-gradient(180deg, ${s}c2 0%, ${m}d9 55%, ${s}ec 100%), url("${profil.foto_hero}")`;
-  } else {
-    heroEl.style.backgroundImage = gradientLayer;
-  }
+  const foto = document.getElementById("heroPhoto");
+  const ada = !!(profil && profil.foto_hero);
+  if (foto) foto.style.backgroundImage = ada ? `url("${profil.foto_hero}")` : "none";
+  heroEl.classList.toggle("no-photo", !ada);
 }
 
 function applyBackgroundPhoto(bgUrl) {

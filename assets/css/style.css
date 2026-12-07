@@ -2,23 +2,24 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --hijau-tua: #0c3525;
-  --hijau-sedang: #15523a;
-  --hijau-cerah: #1e6c4e;
-  --emas: #b88b1e;
+  --hijau-tua: #0c1f45;
+  --hijau-sedang: #1d3a8a;
+  --hijau-cerah: #1d3a8a;
+  --emas: #f97316;
   --emas-terang: #d4a632;
   --emas-muda: #f5ebd0;
   --putih: #ffffff;
-  --latar: #f5f6f4;
+  --latar: #ffffff;
   --teks: #18201c;
   --abu: #5c6962;
   --garis: #dce3df;
   --merah: #a62b36;
-  --banner-mulai: #081c14;
-  --banner-tengah: #0c3525;
-  --banner-akhir: #17523b;
-  --banner-aksen: #d4a632;
+  --banner-mulai: #1e3a8a;
+  --banner-tengah: #1e3a8a;
+  --banner-akhir: #1e3a8a;
+  --banner-aksen: #f97316;
   --banner-teks: #ffffff;
+  --latar-gelap: #062150;
   --font-utama: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
