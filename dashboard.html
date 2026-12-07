@@ -741,7 +741,7 @@
       document.getElementById("tbodyAgenda").innerHTML = state.agenda.length
         ? state.agenda.map((a) => `
             <tr>
-              <td>${escapeHTML(a.nama_kegiatan)}</td>
+              <td>${a.gambar ? `<img src="${escapeHTML(a.gambar)}" alt="" style="width:34px;height:42px;object-fit:cover;border-radius:5px;vertical-align:middle;margin-right:0.5rem;">` : ""}${escapeHTML(a.nama_kegiatan)}</td>
               <td>${a.info_terbaru ? "Ya" : "Tidak"}</td>
               <td>${formatTanggalWaktu(a.tanggal)}</td>
               <td><span class="badge-status ${a.status === "published" ? "st-published" : "st-draft"}">${a.status === "published" ? "Terbit" : "Draft"}</span></td>
@@ -1086,7 +1086,16 @@
       document.getElementById("modalFormBody").innerHTML = `
         <form id="fAgenda">
           <div class="field"><label>Nama Kegiatan</label><input type="text" id="aNama" value="${escapeHTML(item ? item.nama_kegiatan : "")}" required></div>
+          <div class="field"><label>Kategori (opsional, tampil di pojok kiri atas poster)</label><input type="text" id="aKategori" placeholder="Contoh: Kajian, Event, Update" value="${escapeHTML(item ? (item.kategori || "") : "")}"></div>
           <div class="field"><label>Deskripsi</label><textarea id="aDesk">${escapeHTML(item ? item.deskripsi : "")}</textarea></div>
+          <div class="field"><label>Foto / Poster Kegiatan</label>
+            ${item && item.gambar ? `
+              <img src="${escapeHTML(item.gambar)}" class="preview-thumb" alt="Poster saat ini" id="aPreviewLama">
+              <label style="display:flex;gap:0.5rem;align-items:center;font-weight:500;margin:0.4rem 0;"><input type="checkbox" id="aHapusFoto"> Hapus foto ini</label>` : ""}
+            <img id="aPreviewBaru" class="preview-thumb" alt="Pratinjau foto baru" style="display:none;">
+            <input type="file" id="aGambar" accept="image/*">
+            <small>Disarankan poster portrait (rasio 4:5). Kosong = tetap memakai foto yang ada.</small>
+          </div>
           <div class="form-grid">
             <div class="field"><label>Waktu</label><input type="datetime-local" id="aTgl" value="${escapeHTML(item ? item.tanggal : "")}" required></div>
             <div class="field"><label>Lokasi</label><input type="text" id="aLok" value="${escapeHTML(item ? item.lokasi : "")}"></div>
@@ -1113,6 +1122,13 @@
       `;
       document.getElementById("modalForm").classList.add("open");
 
+      document.getElementById("aGambar").addEventListener("change", (ev) => {
+        const f = ev.target.files && ev.target.files[0];
+        const pv = document.getElementById("aPreviewBaru");
+        if (f) { pv.src = URL.createObjectURL(f); pv.style.display = "block"; }
+        else { pv.style.display = "none"; }
+      });
+
       document.getElementById("fAgenda").addEventListener("submit", async (e) => {
         e.preventDefault();
         const btn = document.getElementById("btnSaveAgenda");
@@ -1120,8 +1136,12 @@
         btn.textContent = "Menyimpan...";
         try {
           const st = loadState();
+          const fotoBaru = await uploadMediaFile(document.getElementById("aGambar"), "agenda");
+          const hapusFoto = document.getElementById("aHapusFoto") && document.getElementById("aHapusFoto").checked;
           const payload = {
             id: item ? String(item.id) : String(Date.now()),
+            kategori: document.getElementById("aKategori").value.trim(),
+            gambar: fotoBaru ? fotoBaru.dataUrl : (hapusFoto ? "" : (item ? (item.gambar || "") : "")),
             nama_kegiatan: document.getElementById("aNama").value.trim(),
             deskripsi: document.getElementById("aDesk").value.trim(),
             tanggal: document.getElementById("aTgl").value,
@@ -1141,7 +1161,12 @@
           tutupModal();
           renderDashboard();
         } catch (err) {
-          alert("Gagal menyimpan agenda: " + err.message);
+          const msg = String(err.message || "");
+          if (/gambar|kategori|PGRST204/i.test(msg)) {
+            alert("Gagal menyimpan agenda: kolom baru 'gambar' dan 'kategori' belum ada di database.\n\nJalankan 2 baris SQL ini sekali di Supabase (SQL Editor):\n\nALTER TABLE public.agenda ADD COLUMN IF NOT EXISTS gambar TEXT DEFAULT '';\nALTER TABLE public.agenda ADD COLUMN IF NOT EXISTS kategori TEXT DEFAULT '';");
+          } else {
+            alert("Gagal menyimpan agenda: " + msg);
+          }
         } finally {
           btn.disabled = false;
         }

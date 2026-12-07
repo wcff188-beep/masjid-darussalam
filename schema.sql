@@ -36,10 +36,16 @@ CREATE TABLE IF NOT EXISTS public.agenda (
   deskripsi TEXT DEFAULT '',
   tanggal TEXT NOT NULL,
   lokasi TEXT DEFAULT '',
+  gambar TEXT DEFAULT '',
+  kategori TEXT DEFAULT '',
   info_terbaru BOOLEAN NOT NULL DEFAULT TRUE,
   status TEXT NOT NULL DEFAULT 'published' CHECK (status IN ('draft', 'published')),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Jika tabel agenda sudah ada sebelumnya, jalankan 2 baris ini (foto/poster & kategori kegiatan):
+ALTER TABLE public.agenda ADD COLUMN IF NOT EXISTS gambar TEXT DEFAULT '';
+ALTER TABLE public.agenda ADD COLUMN IF NOT EXISTS kategori TEXT DEFAULT '';
 
 -- 4. Tabel Galeri Dokumentasi
 CREATE TABLE IF NOT EXISTS public.galeri (

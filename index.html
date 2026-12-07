@@ -103,6 +103,72 @@
       margin-top: 0.2rem;
     }
 
+    /* Halaman terpisah (menu membuka halaman, bukan menggeser) */
+    .page-sec { display: none; }
+    .page-sec.tampil { display: block; min-height: 50vh; }
+    .page-banner {
+      display: none;
+      background: #1b2536;
+      text-align: center;
+      padding: 3.2rem 1.25rem 3rem;
+    }
+    .page-banner.tampil { display: block; }
+    .page-banner h1 { font-size: 2rem; font-weight: 800; color: #ffffff; margin-bottom: 0.7rem; line-height: 1.2; }
+    .page-banner .crumb { font-size: 0.92rem; color: #ffffff; display: flex; gap: 0.5rem; justify-content: center; align-items: center; }
+    .page-banner .crumb a { color: #ffffff; text-decoration: none; }
+    .page-banner .crumb a:hover { color: #06b6d4; }
+    .page-banner .crumb .now { color: #06b6d4; }
+    .page-banner .crumb .sep { color: #9aa7b8; }
+    nav a.nav-aktif { color: #06b6d4; box-shadow: 0 2px 0 #06b6d4; }
+    .ft-card { background: #1b2536; border-radius: 10px; padding: 2rem 1.6rem 0.8rem; max-width: 560px; }
+    .ft-card .ft-item:last-child { margin-bottom: 1.2rem; }
+
+    /* Kartu kegiatan / event */
+    .ev-grid { display: grid; grid-template-columns: 1fr; gap: 2rem; }
+    @media (min-width: 700px) { .ev-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1000px) { .ev-grid { grid-template-columns: repeat(3, 1fr); } }
+    .ev-item { display: flex; flex-direction: column; gap: 1rem; }
+    .ev-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 14px;
+      aspect-ratio: 4 / 5;
+      background: #1b2536;
+    }
+    .ev-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .ev-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(0,0,0,0.88) 100%);
+      pointer-events: none;
+    }
+    .ev-kat {
+      position: absolute;
+      top: 0.9rem;
+      left: 0.9rem;
+      z-index: 2;
+      background: rgba(20, 28, 40, 0.78);
+      color: #ffffff;
+      font-size: 0.95rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 6px;
+    }
+    .ev-info { position: absolute; left: 1rem; right: 1rem; bottom: 1rem; z-index: 2; color: #ffffff; }
+    .ev-info h3 { font-size: 1.35rem; font-weight: 800; line-height: 1.25; margin-bottom: 0.35rem; color: #ffffff; }
+    .ev-info .ev-tgl { font-size: 1.05rem; color: #e6e9ee; }
+    .ev-btn {
+      display: block;
+      text-align: center;
+      padding: 0.95rem 1rem;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: #06b6d4;
+    }
+    .ev-btn.selesai { background: #9ca3af; }
+
     /* Footer - gaya "Get In Touch" */
     footer#footer {
       background: #1b2536;
@@ -156,6 +222,8 @@
       align-items: center;
       justify-content: center;
     }
+    a.ft-icon { text-decoration: none; transition: background 0.15s; }
+    a.ft-icon:hover { background: #0891b2; }
     .ft-icon svg {
       width: 21px;
       height: 21px;
@@ -286,6 +354,11 @@
     </div>
   </header>
 
+  <div class="page-banner" id="pageBanner">
+    <h1 id="pbTitle"></h1>
+    <div class="crumb"><a href="#beranda">Home</a><span class="sep">›</span><span class="now" id="pbNow"></span></div>
+  </div>
+
   <div class="page-shell">
     <section class="hero" id="beranda">
       <div class="hero-inner">
@@ -306,7 +379,7 @@
       </div>
     </section>
 
-    <section class="container" id="profil">
+    <section class="container page-sec" id="profil">
       <div class="sec-head">
         <span class="sec-kicker">Profil</span>
         <h2>Sambutan &amp; Profil Masjid</h2>
@@ -315,16 +388,7 @@
       <div class="card" id="boxProfil"></div>
     </section>
 
-    <section class="container" id="berita">
-      <div class="sec-head">
-        <span class="sec-kicker">Informasi</span>
-        <h2>Informasi</h2>
-        <div class="sec-line"></div>
-      </div>
-      <div class="info-grid" id="listBerita"></div>
-    </section>
-
-    <section class="container" id="jadwal">
+    <section class="container page-sec" id="jadwal">
       <div class="sec-head">
         <span class="sec-kicker">Agenda</span>
         <h2>Jadwal Kegiatan Masjid</h2>
@@ -333,7 +397,16 @@
       <div id="boxJadwal"></div>
     </section>
 
-    <section class="container" id="keuangan">
+    <section class="container page-sec" id="berita">
+      <div class="sec-head">
+        <span class="sec-kicker">Informasi</span>
+        <h2>Informasi</h2>
+        <div class="sec-line"></div>
+      </div>
+      <div class="info-grid" id="listBerita"></div>
+    </section>
+
+    <section class="container page-sec" id="keuangan">
       <div class="sec-head">
         <span class="sec-kicker">Keuangan</span>
         <h2>Laporan Kas Masjid</h2>
@@ -356,24 +429,16 @@
       <div id="boxTabelKeuangan"></div>
     </section>
 
-    <section class="container" id="kontak">
+    <section class="container page-sec" id="kontak">
       <div class="sec-head">
         <span class="sec-kicker">Kontak</span>
-        <h2>Alamat, Kontak &amp; Peta Lokasi</h2>
+        <h2>Alamat &amp; Kontak</h2>
         <div class="sec-line"></div>
       </div>
-      <div class="maps-card contact-map-only" style="min-height:0;">
-        <iframe
-          id="iframeMaps"
-          class="maps-frame"
-          style="min-height:240px;height:240px;"
-          title="Peta Lokasi Masjid"
-          loading="lazy"
-          referrerpolicy="no-referrer-when-downgrade"
-          allowfullscreen>
-        </iframe>
-      </div>
+      <div class="ft-card" id="boxKontakPage"></div>
     </section>
+
+
   </div>
 
   <footer id="footer">
@@ -424,6 +489,36 @@
     const navUtama = document.getElementById("navUtama");
     btnMenu.addEventListener("click", () => navUtama.classList.toggle("aktif"));
     navUtama.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => navUtama.classList.remove("aktif")));
+
+    // ===== Navigasi halaman: tiap menu membuka halamannya sendiri =====
+    const HALAMAN = {
+      beranda: "Home",
+      profil: "Profil",
+      berita: "Informasi",
+      jadwal: "Jadwal",
+      keuangan: "Keuangan",
+      kontak: "Kontak"
+    };
+    function bukaHalaman() {
+      let h = (location.hash || "#beranda").slice(1);
+      if (!HALAMAN[h]) h = "beranda";
+      document.getElementById("beranda").style.display = h === "beranda" ? "" : "none";
+      Object.keys(HALAMAN).forEach((id) => {
+        if (id === "beranda") return;
+        const tampilDiBeranda = h === "beranda" && ["profil", "berita", "jadwal"].includes(id);
+        document.getElementById(id).classList.toggle("tampil", id === h || tampilDiBeranda);
+      });
+      const banner = document.getElementById("pageBanner");
+      banner.classList.toggle("tampil", h !== "beranda");
+      document.getElementById("pbTitle").textContent = HALAMAN[h];
+      document.getElementById("pbNow").textContent = HALAMAN[h];
+      document.querySelectorAll("#navUtama a[href^='#']").forEach((a) => {
+        a.classList.toggle("nav-aktif", a.getAttribute("href") === "#" + h);
+      });
+      window.scrollTo(0, 0);
+    }
+    window.addEventListener("hashchange", bukaHalaman);
+    bukaHalaman();
 
     // Shortcut rahasia ke halaman login: tekan Alt+Shift+A atau klik teks "DKM" di footer
     document.addEventListener("keydown", (e) => {
@@ -493,20 +588,31 @@
         : `<p class="kosong">Belum ada informasi yang dipublikasikan.</p>`;
 
       const boxJadwal = document.getElementById("boxJadwal");
-      boxJadwal.innerHTML = agendaPub.length
-        ? `<div class="table-wrap"><table>
-            <thead><tr><th>Kegiatan</th><th>Waktu</th><th>Lokasi</th><th>Keterangan</th></tr></thead>
-            <tbody>
-              ${agendaPub.map((jd) => `
-                <tr>
-                  <td><strong>${escapeHTML(jd.nama_kegiatan)}</strong></td>
-                  <td>${formatTanggalWaktu(jd.tanggal)}</td>
-                  <td>${escapeHTML(jd.lokasi || fullTitle)}</td>
-                  <td>${escapeHTML(jd.deskripsi)}</td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table></div>`
+      const sekarang = new Date();
+      const agendaUrut = [...agendaPub].sort((x, y) => {
+        const dx = new Date(x.tanggal), dy = new Date(y.tanggal);
+        const selX = dx < sekarang, selY = dy < sekarang;
+        if (selX !== selY) return selX ? 1 : -1;
+        return selX ? dy - dx : dx - dy;
+      });
+      boxJadwal.innerHTML = agendaUrut.length
+        ? `<div class="ev-grid">
+            ${agendaUrut.map((jd) => {
+              const selesai = new Date(jd.tanggal) < sekarang;
+              return `
+              <div class="ev-item">
+                <div class="ev-card">
+                  ${jd.gambar ? `<img src="${escapeHTML(jd.gambar)}" alt="${escapeHTML(jd.nama_kegiatan)}" loading="lazy">` : ""}
+                  ${jd.kategori ? `<span class="ev-kat">${escapeHTML(jd.kategori)}</span>` : ""}
+                  <div class="ev-info">
+                    <h3>${escapeHTML(jd.nama_kegiatan)}</h3>
+                    <div class="ev-tgl">${new Date(jd.tanggal).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}</div>
+                  </div>
+                </div>
+                <div class="ev-btn ${selesai ? "selesai" : ""}">${selesai ? "Selesai" : "Akan Datang"}</div>
+              </div>`;
+            }).join("")}
+          </div>`
         : `<p class="kosong">Jadwal kegiatan belum tersedia.</p>`;
 
       const kasPub = state.keuangan.filter((k) => k.status === "published");
@@ -536,8 +642,6 @@
         : `<p class="kosong">Belum ada data keuangan yang dipublikasikan.</p>`;
 
       const mapsLink = resolveMapsLinkUrl(p);
-      const mapsEmbed = resolveMapsEmbedUrl(p);
-      document.getElementById("iframeMaps").src = mapsEmbed;
 
       const telDigits = String(p.telepon || "").replace(/[^\d+]/g, "");
       const teleponHtml = p.telepon
@@ -547,9 +651,9 @@
         ? `<a href="mailto:${escapeHTML(p.email)}">${escapeHTML(p.email)}</a>`
         : "-";
 
-      document.getElementById("boxKontak").innerHTML = `
+      const kontakHtml = `
         <div class="ft-item">
-          <div class="ft-icon"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div>
+          <a class="ft-icon" href="${escapeHTML(mapsLink)}" target="_blank" rel="noopener noreferrer" aria-label="Buka lokasi di Google Maps" title="Buka di Google Maps"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></a>
           <div>
             <div class="ft-label">Our Address</div>
             <div class="ft-value">${escapeHTML(p.alamat || "-")}</div>
@@ -570,6 +674,8 @@
           </div>
         </div>
       `;
+      document.getElementById("boxKontak").innerHTML = kontakHtml;
+      document.getElementById("boxKontakPage").innerHTML = kontakHtml;
 
       const sm = (typeof SOSMED !== "undefined" && SOSMED) ? SOSMED : {};
       const sosmedItems = [
