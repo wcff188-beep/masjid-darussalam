@@ -183,24 +183,20 @@
     .ev-arrow.prev { left: -14px; } .ev-arrow.next { right: -14px; }
     @media (max-width: 700px) { .ev-arrow { display: none; } }
 
-    /* Kartu 3 kolom ke samping saat menu Jadwal dibuka */
+    /* Kartu bergeser horizontal saat menu Jadwal dibuka */
     body[data-hal="jadwal"] .ev-scroll {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1.25rem;
-      overflow: visible;
+      display: flex;
+      justify-content: safe center;
+      gap: 1.15rem;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding: 4px 2px;
     }
-    @media (max-width: 768px) {
-      body[data-hal="jadwal"] .ev-scroll {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 0.6rem;
-      }
-    }
-    body[data-hal="jadwal"] .ev-item { width: 100%; max-width: none; background: #fff; padding: 0.65rem; border-radius: 10px; border: 1px solid var(--garis); }
+    body[data-hal="jadwal"] .ev-item { flex: 0 0 215px; scroll-snap-align: start; background: #fff; padding: 0.65rem; border-radius: 10px; border: 1px solid var(--garis); }
+    @media (min-width: 900px) { body[data-hal="jadwal"] .ev-item { flex-basis: 240px; } }
     body[data-hal="jadwal"] .ev-card { border-radius: 7px; background: #1e293b; }
     body[data-hal="jadwal"] .ev-info h3 { font-size: 0.94rem; }
     body[data-hal="jadwal"] .ev-info .ev-tgl { font-size: 0.78rem; }
-    body[data-hal="jadwal"] .ev-arrow { display: none; }
 
     /* ===== Informasi ===== */
     .filter-row { display: flex; flex-wrap: wrap; gap: 0.55rem; justify-content: center; margin-bottom: 2rem; }
@@ -219,8 +215,17 @@
     }
     .fpill:hover { border-color: var(--hijau-tua); }
     .fpill.on { background: var(--hijau-tua); border-color: var(--hijau-tua); color: #fff; }
-    .prog-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
-    @media (max-width: 768px) { .prog-grid { grid-template-columns: repeat(3, 1fr); gap: 0.6rem; } }
+    /* ===== Informasi: Carousel Horizontal di Beranda & Menu Informasi ===== */
+    .prog-wrap { position: relative; }
+    .prog-scroll { display: flex; justify-content: safe center; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 4px 2px; }
+    .prog-scroll::-webkit-scrollbar { display: none; }
+    .prog-card { flex: 0 0 260px; scroll-snap-align: start; }
+    @media (min-width: 900px) { .prog-card { flex-basis: 300px; } }
+    .prog-arrow { position: absolute; top: 42%; transform: translateY(-50%); z-index: 3; width: 40px; height: 40px; border-radius: 50%; border: 0; background: #0891b2; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.28); }
+    .prog-arrow:hover { background: #0e7490; }
+    .prog-arrow svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .prog-arrow.prev { left: -14px; } .prog-arrow.next { right: -14px; }
+    @media (max-width: 700px) { .prog-arrow { display: none; } }
     .prog-card {
       display: flex;
       flex-direction: column;
@@ -528,7 +533,11 @@
         <p class="sec-sub">Kabar, pengumuman, dan dokumentasi kegiatan jamaah</p>
       </div>
       <div class="filter-row" id="filterBerita"></div>
-      <div class="prog-grid" id="listBerita"></div>
+      <div class="prog-wrap">
+        <button class="prog-arrow prev" aria-label="Sebelumnya"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <div class="prog-scroll" id="listBerita"></div>
+        <button class="prog-arrow next" aria-label="Selanjutnya"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+      </div>
     </section>
 
     <section class="container page-sec" id="laporan">
@@ -751,6 +760,17 @@
         : "";
       filterBerita.querySelectorAll(".fpill").forEach((btn) => btn.addEventListener("click", () => { window.__katAktif = btn.dataset.kat || ""; gambarBerita(); }));
       gambarBerita();
+      const progS = listBerita.closest(".prog-wrap")?.querySelector(".prog-scroll");
+      const progPrev = listBerita.closest(".prog-wrap")?.querySelector(".prog-arrow.prev");
+      const progNext = listBerita.closest(".prog-wrap")?.querySelector(".prog-arrow.next");
+      if (progPrev && progS && !progPrev.dataset.bound) {
+        progPrev.dataset.bound = "1";
+        progPrev.onclick = () => progS.scrollBy({ left: -progS.clientWidth * 0.8, behavior: "smooth" });
+      }
+      if (progNext && progS && !progNext.dataset.bound) {
+        progNext.dataset.bound = "1";
+        progNext.onclick = () => progS.scrollBy({ left: progS.clientWidth * 0.8, behavior: "smooth" });
+      }
 
       const boxJadwal = document.getElementById("boxJadwal");
       const sekarang = new Date();
