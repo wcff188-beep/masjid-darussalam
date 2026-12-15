@@ -199,6 +199,7 @@
     .ev-info .ev-tgl { font-size: 0.72rem; color: #e2e8f0; }
     .ev-btn { display: block; text-align: center; padding: 0.42rem 0.55rem; border-radius: 6px; font-size: 0.76rem; font-weight: 600; color: #fff; background: #0891b2; }
     .ev-btn.selesai { background: #6b7280; }
+    .ev-btn.rutin { background: #16a34a; }
     .ev-arrow { position: absolute; top: 41%; transform: translateY(-50%); z-index: 3; width: 40px; height: 40px; border-radius: 50%; border: 0; background: #f97316; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.28); }
     .ev-arrow:hover { background: #ea580c; }
     .ev-arrow svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -796,8 +797,20 @@
 
       const boxJadwal = document.getElementById("boxJadwal");
       const sekarang = new Date();
+      const NAMA_HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+      // Jadwal mingguan: hitung kejadian terdekat dari sekarang (otomatis maju tiap minggu)
+      const kejadianBerikut = (a) => {
+        const [jj, mm] = String(a.jam || "00:00").split(":").map(Number);
+        const d = new Date();
+        d.setHours(jj || 0, mm || 0, 0, 0);
+        d.setDate(d.getDate() + ((Number(a.hari) - d.getDay() + 7) % 7));
+        if (d < new Date()) d.setDate(d.getDate() + 7);
+        return d;
+      };
+      const mingguan = (a) => a.berulang === "mingguan" && a.hari !== "" && a.hari !== undefined;
+      const tglEfektif = (a) => (mingguan(a) ? kejadianBerikut(a) : new Date(a.tanggal));
       const agendaUrut = [...agendaPub].sort((x, y) => {
-        const dx = new Date(x.tanggal), dy = new Date(y.tanggal);
+        const dx = tglEfektif(x), dy = tglEfektif(y);
         const selX = dx < sekarang, selY = dy < sekarang;
         if (selX !== selY) return selX ? 1 : -1;
         return selX ? dy - dx : dx - dy;
@@ -808,7 +821,8 @@
             <button type="button" class="ev-arrow prev" aria-label="Sebelumnya">${chev("M15 5l-7 7 7 7")}</button>
             <div class="ev-scroll" id="evScroll">
             ${agendaUrut.map((jd) => {
-              const selesai = new Date(jd.tanggal) < sekarang;
+              const rutin = mingguan(jd);
+              const selesai = !rutin && new Date(jd.tanggal) < sekarang;
               return `
               <div class="ev-item">
                 <div class="ev-card">
@@ -816,10 +830,12 @@
                   ${jd.kategori ? `<span class="ev-kat">${escapeHTML(jd.kategori)}</span>` : ""}
                   <div class="ev-info">
                     <h3>${escapeHTML(jd.nama_kegiatan)}</h3>
-                    <div class="ev-tgl">${new Date(jd.tanggal).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}</div>
+                    <div class="ev-tgl">${rutin
+                      ? `Setiap ${NAMA_HARI[Number(jd.hari)]} &middot; ${escapeHTML(String(jd.jam || "").replace(":", "."))} WIB`
+                      : new Date(jd.tanggal).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}</div>
                   </div>
                 </div>
-                <div class="ev-btn ${selesai ? "selesai" : ""}">${selesai ? "Selesai" : "Akan Datang"}</div>
+                <div class="ev-btn ${selesai ? "selesai" : rutin ? "rutin" : ""}">${rutin ? "Rutin Mingguan" : selesai ? "Selesai" : "Akan Datang"}</div>
               </div>`;
             }).join("")}
             </div>

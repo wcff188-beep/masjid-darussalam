@@ -768,7 +768,7 @@
             <tr>
               <td>${a.gambar ? `<img src="${escapeHTML(a.gambar)}" alt="" style="width:34px;height:42px;object-fit:cover;border-radius:5px;vertical-align:middle;margin-right:0.5rem;">` : ""}${escapeHTML(a.nama_kegiatan)}</td>
               <td>${a.info_terbaru ? "Ya" : "Tidak"}</td>
-              <td>${formatTanggalWaktu(a.tanggal)}</td>
+              <td>${a.berulang === "mingguan" ? `Setiap ${["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"][Number(a.hari)] || ""}, ${escapeHTML(a.jam || "")}` : formatTanggalWaktu(a.tanggal)}</td>
               <td><span class="badge-status ${a.status === "published" ? "st-published" : "st-draft"}">${a.status === "published" ? "Terbit" : "Draft"}</span></td>
               <td><div class="aksi-group">
                 <button class="btn btn-hijau btn-sm" onclick="bukaFormAgenda('${a.id}')">Edit</button>
@@ -1126,8 +1126,22 @@
             <small>Disarankan poster portrait (rasio 4:5). Kosong = tetap memakai foto yang ada.</small>
           </div>
           <div class="form-grid">
-            <div class="field"><label>Waktu</label><input type="datetime-local" id="aTgl" value="${escapeHTML(item ? item.tanggal : "")}" required></div>
+            <div class="field"><label>Jenis Jadwal</label>
+              <select id="aUlang">
+                <option value="" ${!item || item.berulang !== "mingguan" ? "selected" : ""}>Sekali (tanggal tertentu)</option>
+                <option value="mingguan" ${item && item.berulang === "mingguan" ? "selected" : ""}>Setiap Minggu (rutin)</option>
+              </select>
+            </div>
             <div class="field"><label>Lokasi</label><input type="text" id="aLok" value="${escapeHTML(item ? item.lokasi : "")}"></div>
+          </div>
+          <div class="field" id="boxSekali"><label>Waktu</label><input type="datetime-local" id="aTgl" value="${escapeHTML(item && item.berulang !== "mingguan" ? item.tanggal : "")}"></div>
+          <div class="form-grid" id="boxMingguan" style="display:none;">
+            <div class="field"><label>Hari</label>
+              <select id="aHari">
+                ${["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"].map((n, i) => `<option value="${i}" ${item && item.berulang === "mingguan" && String(item.hari) === String(i) ? "selected" : ""}>${n}</option>`).join("")}
+              </select>
+            </div>
+            <div class="field"><label>Jam</label><input type="time" id="aJam" value="${escapeHTML(item && item.jam ? item.jam : "19:30")}"></div>
           </div>
           <div class="form-grid">
             <div class="field"><label>Tampil di Sorotan Kegiatan Terbaru?</label>
@@ -1151,6 +1165,16 @@
       `;
       document.getElementById("modalForm").classList.add("open");
 
+      const aUlang = document.getElementById("aUlang");
+      const aturJenis = () => {
+        const mingguan = aUlang.value === "mingguan";
+        document.getElementById("boxMingguan").style.display = mingguan ? "grid" : "none";
+        document.getElementById("boxSekali").style.display = mingguan ? "none" : "block";
+        document.getElementById("aTgl").required = !mingguan;
+      };
+      aUlang.addEventListener("change", aturJenis);
+      aturJenis();
+
       document.getElementById("aGambar").addEventListener("change", (ev) => {
         const f = ev.target.files && ev.target.files[0];
         const pv = document.getElementById("aPreviewBaru");
@@ -1167,13 +1191,30 @@
           const st = loadState();
           const fotoBaru = await uploadMediaFile(document.getElementById("aGambar"), "agenda");
           const hapusFoto = document.getElementById("aHapusFoto") && document.getElementById("aHapusFoto").checked;
+          const mingguan = document.getElementById("aUlang").value === "mingguan";
+          const hariUlang = document.getElementById("aHari").value;
+          const jamUlang = document.getElementById("aJam").value || "00:00";
+          let tanggalSimpan = document.getElementById("aTgl").value;
+          if (mingguan) {
+            // simpan kejadian terdekat sebagai cadangan; tampilan publik menghitung ulang tiap minggu
+            const [jj, mm] = jamUlang.split(":").map(Number);
+            const nx = new Date();
+            nx.setHours(jj, mm, 0, 0);
+            nx.setDate(nx.getDate() + ((Number(hariUlang) - nx.getDay() + 7) % 7));
+            if (nx < new Date()) nx.setDate(nx.getDate() + 7);
+            const p2 = (n) => String(n).padStart(2, "0");
+            tanggalSimpan = `${nx.getFullYear()}-${p2(nx.getMonth() + 1)}-${p2(nx.getDate())}T${p2(nx.getHours())}:${p2(nx.getMinutes())}`;
+          }
           const payload = {
             id: item ? String(item.id) : String(Date.now()),
+            berulang: mingguan ? "mingguan" : "",
+            hari: mingguan ? hariUlang : "",
+            jam: mingguan ? jamUlang : "",
             kategori: document.getElementById("aKategori").value.trim(),
             gambar: fotoBaru ? fotoBaru.dataUrl : (hapusFoto ? "" : (item ? (item.gambar || "") : "")),
             nama_kegiatan: document.getElementById("aNama").value.trim(),
             deskripsi: document.getElementById("aDesk").value.trim(),
-            tanggal: document.getElementById("aTgl").value,
+            tanggal: tanggalSimpan,
             lokasi: document.getElementById("aLok").value.trim(),
             info_terbaru: document.getElementById("aTerbaru").value === "1",
             status: document.getElementById("aStatus").value
@@ -1191,8 +1232,8 @@
           renderDashboard();
         } catch (err) {
           const msg = String(err.message || "");
-          if (/gambar|kategori|PGRST204/i.test(msg)) {
-            alert("Gagal menyimpan agenda: kolom baru 'gambar' dan 'kategori' belum ada di database.\n\nJalankan 2 baris SQL ini sekali di Supabase (SQL Editor):\n\nALTER TABLE public.agenda ADD COLUMN IF NOT EXISTS gambar TEXT DEFAULT '';\nALTER TABLE public.agenda ADD COLUMN IF NOT EXISTS kategori TEXT DEFAULT '';");
+          if (/gambar|kategori|berulang|hari|jam|PGRST204/i.test(msg)) {
+            alert("Gagal menyimpan agenda: kolom baru (gambar, kategori, berulang, hari, jam) belum ada di database.\n\nJalankan SQL ini sekali di Supabase (SQL Editor):\n\nALTER TABLE public.agenda ADD COLUMN IF NOT EXISTS gambar TEXT DEFAULT '';\nALTER TABLE public.agenda ADD COLUMN IF NOT EXISTS kategori TEXT DEFAULT '';\nALTER TABLE public.agenda ADD COLUMN IF NOT EXISTS berulang TEXT DEFAULT '';\nALTER TABLE public.agenda ADD COLUMN IF NOT EXISTS hari TEXT DEFAULT '';\nALTER TABLE public.agenda ADD COLUMN IF NOT EXISTS jam TEXT DEFAULT '';");
           } else {
             alert("Gagal menyimpan agenda: " + msg);
           }
