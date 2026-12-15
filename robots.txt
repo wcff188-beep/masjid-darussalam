@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://www.masjiddarussalam-alamin.web.id/sitemap.xml
