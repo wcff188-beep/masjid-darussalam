@@ -900,7 +900,6 @@
             ${p.logo ? `<img src="${p.logo}" class="preview-thumb" alt="Pratinjau Logo">` : ""}
           </div>
 
-          <div class="field"><label>Sambutan</label><textarea id="pSambutan">${escapeHTML(p.sambutan)}</textarea></div>
           <div class="field"><label>Profil Masjid</label><textarea id="pProfil">${escapeHTML(p.profil_singkat)}</textarea></div>
 
           <div class="field"><label>Alamat</label><textarea id="pAlamat">${escapeHTML(p.alamat)}</textarea></div>
@@ -986,7 +985,6 @@
             nama_masjid: document.getElementById("pNama").value.trim(),
             sub_nama_masjid: document.getElementById("pSubNama").value.trim(),
             tagline: document.getElementById("pTagline").value.trim(),
-            sambutan: document.getElementById("pSambutan").value.trim(),
             profil_singkat: document.getElementById("pProfil").value.trim(),
             foto_background: bgFile ? bgFile.dataUrl : (hapusBgFlag ? "" : st.profil.foto_background),
             foto_hero: heroFile ? heroFile.dataUrl : (hapusHeroFlag ? "" : st.profil.foto_hero),
