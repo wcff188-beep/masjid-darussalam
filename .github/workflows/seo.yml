@@ -36,3 +36,4 @@ jobs:
             git commit -m "SEO: perbarui halaman artikel dan sitemap"
             git push
           fi
+
