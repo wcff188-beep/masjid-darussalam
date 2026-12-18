@@ -609,6 +609,8 @@
       justify-content: safe center;
       align-items: flex-start;
       overflow: auto;
+      outline: none;
+      scroll-behavior: smooth;
     }
     .modal-box.pdf-fullscreen-box .pdf-zoom-wrap canvas {
       box-shadow: none;
@@ -860,6 +862,38 @@
       }
     });
 
+    // Kontrol scroll PDF menggunakan tombol arah remot TV / keyboard
+    document.addEventListener("keydown", (e) => {
+      const backdrop = document.getElementById("modalDetail");
+      const container = document.getElementById("pdfZoomContainer");
+      if (!backdrop || !backdrop.classList.contains("open") || !container) return;
+
+      const stepY = Math.round(container.clientHeight * 0.45) || 220;
+      const stepX = 160;
+
+      if (e.key === "ArrowDown" || e.key === "Down") {
+        e.preventDefault();
+        container.scrollBy({ top: stepY, behavior: "smooth" });
+      } else if (e.key === "ArrowUp" || e.key === "Up") {
+        e.preventDefault();
+        container.scrollBy({ top: -stepY, behavior: "smooth" });
+      } else if (e.key === "PageDown") {
+        e.preventDefault();
+        container.scrollBy({ top: container.clientHeight * 0.85, behavior: "smooth" });
+      } else if (e.key === "PageUp") {
+        e.preventDefault();
+        container.scrollBy({ top: -container.clientHeight * 0.85, behavior: "smooth" });
+      } else if (e.key === "ArrowRight" || e.key === "Right") {
+        e.preventDefault();
+        container.scrollBy({ left: stepX, behavior: "smooth" });
+      } else if (e.key === "ArrowLeft" || e.key === "Left") {
+        e.preventDefault();
+        container.scrollBy({ left: -stepX, behavior: "smooth" });
+      } else if (e.key === "Escape" || e.key === "Back") {
+        document.getElementById("tutupModal").click();
+      }
+    });
+
     function renderLampiranCell(tr) {
       if (!tr.lampiran_url) return `<span class="meta">-</span>`;
       if (isPdfLampiran(tr)) {
@@ -974,7 +1008,7 @@
             <button type="button" onclick="pdfZoomIn()" title="Perbesar">&#43;</button>
             <button type="button" onclick="pdfZoomReset()" title="Reset Zoom">Reset</button>
           </div>
-          <div class="pdf-zoom-wrap" id="pdfZoomContainer">
+          <div class="pdf-zoom-wrap" id="pdfZoomContainer" tabindex="0">
             <div class="pdf-loading-msg" id="pdfLoadingMsg">Memuat dokumen PDF...</div>
             <canvas id="pdfZoomCanvas" style="display:none;"></canvas>
           </div>
@@ -1028,6 +1062,12 @@
       }
       document.getElementById("modalIsi").innerHTML = `<a class="btn btn-hijau btn-sm" href="${escapeHTML(tr.lampiran_url)}" target="_blank" rel="noopener" download="${escapeHTML(nama)}">Unduh / buka di tab baru</a>`;
       backdrop.classList.add("open");
+      if (pdf) {
+        const pdfWrapFocus = document.getElementById("pdfZoomContainer");
+        if (pdfWrapFocus) {
+          setTimeout(() => pdfWrapFocus.focus(), 100);
+        }
+      }
     }
 
     function lihatDokumenLaporan(i) {
