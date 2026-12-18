@@ -1,0 +1,38 @@
+# Membuat ulang halaman artikel statis + sitemap.xml secara otomatis.
+# Jalan: tiap hari 01.00 WIB, setiap kali folder tools diubah, atau manual
+# (tab Actions -> "Perbarui SEO" -> Run workflow) setelah menerbitkan artikel baru.
+name: Perbarui SEO
+
+on:
+  schedule:
+    - cron: "0 18 * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - "tools/**"
+      - ".github/workflows/seo.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  seo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Buat halaman artikel dan sitemap
+        run: node tools/generate-seo.mjs
+      - name: Simpan perubahan (jika ada)
+        run: |
+          git config user.name "seo-bot"
+          git config user.email "seo-bot@users.noreply.github.com"
+          git add -A artikel sitemap.xml index.html
+          if git diff --cached --quiet; then
+            echo "Tidak ada perubahan."
+          else
+            git commit -m "SEO: perbarui halaman artikel dan sitemap"
+            git push
+          fi
