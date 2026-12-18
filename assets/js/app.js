@@ -105,7 +105,6 @@ const defaultState = {
     sub_nama_masjid: "AL-AMIN",
     kicker_hero: "DEWAN KEMAKMURAN MASJID",
     tagline: "Informasi peribadatan, kajian rutin, kegiatan jamaah, dan laporan kas Masjid Darussalam Al-Amin.",
-    sambutan: "Assalamu'alaikum Warahmatullahi Wabarakatuh. Portal ini dikelola oleh pengurus DKM Masjid Darussalam Al-Amin untuk memudahkan jamaah mengakses jadwal kegiatan, informasi dan pengumuman, dokumentasi, serta catatan keuangan kas masjid secara terbuka.",
     profil_singkat: "Masjid Darussalam Al-Amin melayani ibadah harian dan Jumat, pembinaan kajian keislaman, kegiatan sosial warga, serta pengelolaan dana infaq, sedekah, dan operasional masjid.",
     foto_hero: "",
     foto_background: "",
@@ -172,9 +171,11 @@ function normalizeState(parsed) {
   if (!parsed || typeof parsed !== "object") {
     return JSON.parse(JSON.stringify(defaultState));
   }
+  const profilBersih = { ...defaultState.profil, ...(parsed.profil || {}) };
+  delete profilBersih.sambutan; // field lama, sudah dihapus
   return {
     tema: { ...defaultState.tema, ...(parsed.tema || {}) },
-    profil: { ...defaultState.profil, ...(parsed.profil || {}) },
+    profil: profilBersih,
     zis: Array.isArray(parsed.zis) ? parsed.zis : [],
     berita: Array.isArray(parsed.berita) ? parsed.berita : [],
     agenda: Array.isArray(parsed.agenda) ? parsed.agenda : [],
