@@ -3,7 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Informasi - Masjid Darussalam Al-Amin</title>
+  <title>Informasi - Masjid Darussalam Al-Amin Kalibaru, Jakarta Utara</title>
+  <meta name="description" content="Kabar, pengumuman, dan dokumentasi kegiatan jamaah Masjid Darussalam Al-Amin, Kalibaru, Cilincing, Jakarta Utara." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta property="og:type" content="article" />
+  <meta property="og:locale" content="id_ID" />
+  <meta property="og:site_name" content="Masjid Darussalam Al-Amin" />
+  <link rel="preload" href="assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preconnect" href="https://yrkyaewzatwayffkrtzy.supabase.co" crossorigin />
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
 <body>
@@ -86,6 +93,23 @@
         return;
       }
       document.title = item.judul + " - " + (p.nama_masjid || "Masjid");
+      const setMeta = (sel, create, attr, val) => { let el = document.querySelector(sel); if (!el) { el = create(); document.head.appendChild(el); } el.setAttribute(attr, val); };
+      const mk = (tag, a) => () => { const e = document.createElement(tag); Object.keys(a).forEach((k) => e.setAttribute(k, a[k])); return e; };
+      const slugArtikel = (judul, id) => {
+        const dasar = String(judul || "artikel").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/g, "");
+        const kode = String(id || "").toLowerCase().replace(/[^a-z0-9]+/g, "").slice(-10);
+        return (dasar || "artikel") + (kode ? "-" + kode : "");
+      };
+      const urlKanonis = "https://www.masjiddarussalam-alamin.web.id/artikel/" + slugArtikel(item.judul, item.id) + ".html";
+      setMeta('link[rel="canonical"]', mk("link", { rel: "canonical" }), "href", urlKanonis);
+      setMeta('meta[property="og:url"]', mk("meta", { property: "og:url" }), "content", urlKanonis);
+      setMeta('meta[property="og:title"]', mk("meta", { property: "og:title" }), "content", item.judul);
+      const ringkas = String(item.ringkasan || item.isi || "").replace(/\s+/g, " ").trim().slice(0, 155);
+      if (ringkas) {
+        setMeta('meta[name="description"]', mk("meta", { name: "description" }), "content", ringkas);
+        setMeta('meta[property="og:description"]', mk("meta", { property: "og:description" }), "content", ringkas);
+      }
+      if (item.gambar && /^https?:/.test(item.gambar)) setMeta('meta[property="og:image"]', mk("meta", { property: "og:image" }), "content", item.gambar);
       document.getElementById("bannerJudul").textContent = item.judul;
       document.getElementById("crumbJudul").textContent = item.judul.length > 50 ? item.judul.slice(0, 50) + "…" : item.judul;
 

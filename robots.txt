@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /login.html
+Disallow: /dashboard.html
+Disallow: /buat-sitemap.html
 
 Sitemap: https://www.masjiddarussalam-alamin.web.id/sitemap.xml

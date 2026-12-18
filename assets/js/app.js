@@ -366,7 +366,7 @@ function saveLocalCache(state) {
 // UPLOAD MEDIA HD KE SUPABASE STORAGE BUCKET ('masjid-media')
 // =========================================================================
 
-function optimizeImageBlob(file, maxWidth = 1440, quality = 0.85) {
+function optimizeImageBlob(file, maxWidth = 1280, quality = 0.8) {
   return new Promise((resolve) => {
     const reader = new FileReader();
     reader.onload = (ev) => {
@@ -411,7 +411,7 @@ async function uploadMediaFile(fileInput, folder = "umum") {
   let ext = (file.name.split(".").pop() || "bin").toLowerCase();
 
   if (isImage) {
-    const opt = await optimizeImageBlob(file, 1440, 0.85);
+    const opt = await optimizeImageBlob(file, 1280, 0.8);
     if (opt) {
       uploadBlob = opt.blob;
       fallbackDataUrl = opt.dataUrl;
